@@ -52,6 +52,10 @@ class AppServiceProvider extends ServiceProvider
         });
 
         Event::listen(MessageLogged::class, function (MessageLogged $event) {
+            if (app()->runningInConsole()) {
+                return;
+            }
+
             if (is_string($event->message) && str_contains($event->message, 'Broadcasting [')) {
                 return;
             }
@@ -69,6 +73,8 @@ class AppServiceProvider extends ServiceProvider
 
                 try {
                     event(new AdminDataUpdated('log', ['level' => $level]));
+                } catch (\Throwable) {
+                    // Suppress broadcasting failures to prevent breaking core logging or request lifecycles
                 } finally {
                     $isBroadcasting = false;
                 }
