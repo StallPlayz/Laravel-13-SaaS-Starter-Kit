@@ -1,15 +1,34 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
 import { dashboard, login, register } from '@/routes';
-import { Building2, CheckSquare, Users, Receipt, ArrowRight, CheckCircle2, Clock, Inbox } from '@lucide/vue';
+import {
+    Building2,
+    CheckSquare,
+    Users,
+    Receipt,
+    ArrowRight,
+    CheckCircle2,
+    Clock,
+    Inbox,
+    LayoutGrid,
+    Briefcase,
+} from '@lucide/vue';
+
+const scrollToSection = (id: string) => {
+    const element = document.getElementById(id);
+    if (element) {
+        element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+};
 </script>
 
 <template>
     <Head title="SyncDesk - Agency Management Software">
         <link rel="preconnect" href="https://rsms.me/" />
         <link rel="stylesheet" href="https://rsms.me/inter/inter.css" />
+        <html class="scroll-smooth" />
     </Head>
-    <div class="flex min-h-screen flex-col bg-background text-foreground">
+    <div class="flex min-h-screen flex-col bg-background text-foreground scroll-smooth">
         <!-- Navigation -->
         <header class="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
             <div class="container mx-auto flex h-16 items-center justify-between px-4 md:px-8">
@@ -65,7 +84,8 @@ import { Building2, CheckSquare, Users, Receipt, ArrowRight, CheckCircle2, Clock
                     </Link>
                     <a
                         href="#how-it-works"
-                        class="inline-flex h-12 items-center justify-center rounded-md border border-input bg-background px-8 text-base font-medium shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground w-full sm:w-auto"
+                        @click.prevent="scrollToSection('how-it-works')"
+                        class="inline-flex h-12 items-center justify-center rounded-md border border-input bg-background px-8 text-base font-medium shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground w-full sm:w-auto cursor-pointer"
                     >
                         See how it works
                     </a>
@@ -75,7 +95,6 @@ import { Building2, CheckSquare, Users, Receipt, ArrowRight, CheckCircle2, Clock
             <!-- Dashboard Preview Section -->
             <section class="container mx-auto px-4 md:px-8 pb-24">
                 <div class="relative mx-auto max-w-5xl rounded-xl border bg-background shadow-2xl overflow-hidden">
-                    <!-- Browser Chrome -->
                     <div class="flex items-center gap-2 border-b bg-muted/50 px-4 py-3">
                         <div class="flex gap-1.5">
                             <div class="h-3 w-3 rounded-full bg-red-500/80"></div>
@@ -86,9 +105,7 @@ import { Building2, CheckSquare, Users, Receipt, ArrowRight, CheckCircle2, Clock
                             syncdesk.app/workspaces/acme-agency
                         </div>
                     </div>
-                    <!-- Mockup Content -->
                     <div class="flex h-[400px] md:h-[500px] bg-muted/10">
-                        <!-- Sidebar -->
                         <div class="hidden w-64 border-r bg-background p-4 md:block">
                             <div class="flex items-center gap-2 mb-8 px-2">
                                 <div class="rounded bg-primary/10 p-1.5">
@@ -111,7 +128,6 @@ import { Building2, CheckSquare, Users, Receipt, ArrowRight, CheckCircle2, Clock
                                 </div>
                             </div>
                         </div>
-                        <!-- Main Content -->
                         <div class="flex-1 p-6 md:p-8 overflow-hidden">
                             <div class="mb-6 flex items-center justify-between">
                                 <div>
@@ -157,14 +173,13 @@ import { Building2, CheckSquare, Users, Receipt, ArrowRight, CheckCircle2, Clock
                         </div>
                     </div>
                 </div>
-            </div>
+        </section>
 
             <!-- Social Proof -->
             <section class="border-y bg-muted/30 py-12">
                 <div class="container mx-auto px-4 text-center">
                     <p class="text-sm font-medium text-muted-foreground uppercase tracking-wider mb-8">Trusted by modern agencies worldwide</p>
                     <div class="flex flex-wrap justify-center gap-8 md:gap-16 opacity-50 grayscale">
-                        <!-- Placeholder Logos -->
                         <div class="flex items-center gap-2 font-bold text-xl"><div class="h-6 w-6 rounded bg-foreground"></div> Acme Corp</div>
                         <div class="flex items-center gap-2 font-bold text-xl"><div class="h-6 w-6 rounded-full bg-foreground"></div> Globex</div>
                         <div class="flex items-center gap-2 font-bold text-xl"><div class="h-6 w-6 rotate-45 bg-foreground"></div> Initech</div>
@@ -182,7 +197,6 @@ import { Building2, CheckSquare, Users, Receipt, ArrowRight, CheckCircle2, Clock
                     </div>
 
                     <div class="grid gap-12 md:grid-cols-3 relative">
-                        <!-- Connecting Line (Desktop only) -->
                         <div class="hidden md:block absolute top-12 left-[16%] right-[16%] h-0.5 bg-border -z-10"></div>
 
                         <div class="relative text-center">
@@ -269,7 +283,6 @@ import { Building2, CheckSquare, Users, Receipt, ArrowRight, CheckCircle2, Clock
                     </div>
 
                     <div class="grid gap-8 md:grid-cols-2 max-w-4xl mx-auto">
-                        <!-- Free Tier -->
                         <div class="rounded-2xl border bg-card p-8 shadow-sm flex flex-col">
                             <h3 class="text-2xl font-bold mb-2">Starter</h3>
                             <p class="text-muted-foreground mb-6">Perfect for freelancers just getting started.</p>
@@ -299,7 +312,6 @@ import { Building2, CheckSquare, Users, Receipt, ArrowRight, CheckCircle2, Clock
                             </Link>
                         </div>
 
-                        <!-- Pro Tier -->
                         <div class="rounded-2xl border-2 border-primary bg-card p-8 shadow-md relative flex flex-col">
                             <div class="absolute top-0 right-8 -translate-y-1/2 rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground uppercase tracking-wider">
                                 Most Popular

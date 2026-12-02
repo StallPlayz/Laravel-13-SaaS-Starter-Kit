@@ -162,6 +162,31 @@
     --sidebar: hsl(240 5.9% 10%);
 }
 
+/* Midtrans Snap popup size override for desktop.
+   Note: Midtrans Snap injects `<iframe id="snap-midtrans">` directly into <body>.
+   Inside the cross-origin iframe, the modal card is centered with a fixed mobile width.
+   We scale the iframe itself so the popup dialog and its contents display larger on PC. */
+@media (min-width: 768px) {
+    #snap-midtrans {
+        transform: scale(1.2) !important;
+        transform-origin: center center !important;
+    }
+}
+
+@media (min-width: 1024px) and (min-height: 750px) {
+    #snap-midtrans {
+        transform: scale(1.28) !important;
+        transform-origin: center center !important;
+    }
+}
+
+@media (min-width: 1280px) and (min-height: 850px) {
+    #snap-midtrans {
+        transform: scale(1.35) !important;
+        transform-origin: center center !important;
+    }
+}
+
 @layer base {
     * {
         @apply border-border outline-ring/50;
