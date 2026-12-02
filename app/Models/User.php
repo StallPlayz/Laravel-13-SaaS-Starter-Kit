@@ -6,6 +6,7 @@ use App\Attributes\Casts;
 use App\Concerns\HasCastsAttribute;
 use App\Events\AdminDataUpdated;
 use App\Notifications\CustomVerifyEmail;
+use Carbon\CarbonInterface;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -24,8 +25,11 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property int $id
  * @property string $name
  * @property string $email
+ * @property string $account_tier
+ * @property int $max_workspaces
  * @property bool $is_simulation
  * @property Carbon|null $email_verified_at
+ * @property CarbonInterface|null $account_tier_expires_at
  * @property string $password
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
@@ -38,6 +42,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 #[Hidden(['password', 'phone_number', 'address', 'is_simulation', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 #[Casts([
     'email_verified_at' => 'datetime',
+    'account_tier_expires_at' => 'datetime',
     'password' => 'hashed',
     'terms' => 'boolean',
     'two_factor_confirmed_at' => 'datetime',
@@ -46,6 +51,8 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 ])]
 class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
+    public const PRO_WORKSPACE_LIMIT = 5;
+
     /** @use HasFactory<UserFactory> */
     use HasCastsAttribute, HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
 
@@ -110,6 +117,32 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function isSuperAdmin(): bool
     {
         return $this->platform_role === 'super_admin';
+    }
+
+    public function hasActiveProPlan(): bool
+    {
+        return $this->account_tier === 'pro'
+            && $this->account_tier_expires_at?->isFuture() === true;
+    }
+
+    public function activeAccountTier(): string
+    {
+        if ($this->account_tier === 'enterprise') {
+            return 'enterprise';
+        }
+
+        return $this->hasActiveProPlan() ? 'pro' : 'free';
+    }
+
+    public function workspaceLimit(): int
+    {
+        if ($this->hasActiveProPlan()) {
+            return self::PRO_WORKSPACE_LIMIT;
+        }
+
+        return $this->account_tier === 'enterprise'
+            ? max(1, (int) $this->max_workspaces)
+            : 1;
     }
 
     /**

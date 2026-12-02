@@ -28,19 +28,31 @@ class HandleInertiaRequests extends Middleware
         if ($user) {
             if ($isGhostMode) {
                 $activeWorkspaceId = $request->session()->get('ghost_workspace_id');
-                $activeWorkspace = Workspace::find($activeWorkspaceId);
+                $activeWorkspace = Workspace::query()->whereKey($activeWorkspaceId)->first();
+                $activeWorkspace?->loadMissing('owner');
+                $activeWorkspace?->setAttribute(
+                    'tier',
+                    $activeWorkspace->owner?->activeAccountTier() === 'pro' ? 'pro' : 'free',
+                );
                 $currentRole = 'owner';
                 $availableWorkspaces = $activeWorkspace ? collect([$activeWorkspace]) : collect([]);
             } else {
                 $activeWorkspaceId = $request->session()->get('active_workspace_id');
 
-                $availableWorkspaces = $user->workspaces()->get();
+                $availableWorkspaces = $user->workspaces()->with('owner')->get();
+
+                $availableWorkspaces->each(function (Workspace $workspace): void {
+                    $workspace->setAttribute(
+                        'tier',
+                        $workspace->owner?->activeAccountTier() === 'pro' ? 'pro' : 'free',
+                    );
+                });
 
                 if ($activeWorkspaceId) {
                     $activeWorkspace = $availableWorkspaces->firstWhere('id', $activeWorkspaceId);
 
-                    if ($activeWorkspace && $activeWorkspace->pivot) {
-                        $currentRole = $activeWorkspace->pivot->role;
+                    if ($activeWorkspace) {
+                        $currentRole = $user->workspaceRole($activeWorkspace);
                     }
                 }
             }

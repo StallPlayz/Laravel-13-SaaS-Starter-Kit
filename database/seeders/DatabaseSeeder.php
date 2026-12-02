@@ -20,7 +20,7 @@ class DatabaseSeeder extends Seeder
         foreach ($owners as $owner) {
             $workspace = Workspace::factory()->create([
                 'owner_id' => $owner->id,
-                'tier' => fake()->randomElement(['free', 'pro']),
+                'tier' => 'free',
                 'is_suspended' => fake()->boolean(5),
             ]);
 
@@ -70,7 +70,7 @@ class DatabaseSeeder extends Seeder
                 'impersonator_id' => $owners->first()->id,
                 'method' => fake()->randomElement(['GET', 'POST', 'PUT', 'DELETE']),
                 'url' => fake()->url(),
-                'route_name' => 'simulated.route.' . fake()->word(),
+                'route_name' => 'simulated.route.'.fake()->word(),
                 'payload' => json_encode(['simulated_action' => fake()->word()]),
                 'ip_address' => fake()->ipv4(),
                 'created_at' => now()->subMinutes(rand(1, 10000)),

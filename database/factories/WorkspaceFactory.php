@@ -16,7 +16,7 @@ class WorkspaceFactory extends Factory
             'owner_id' => User::factory(),
             'name' => $name,
             'slug' => Str::slug($name).'-'.Str::random(4),
-            'tier' => fake()->randomElement(['free', 'pro']),
+            'tier' => 'free',
             'settings' => json_encode(['description' => fake()->catchPhrase()]),
             'is_suspended' => fake()->boolean(10),
             'suspended_at' => function (array $attributes) {

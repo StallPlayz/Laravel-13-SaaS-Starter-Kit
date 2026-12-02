@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use App\Models\Workspace;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -41,25 +43,33 @@ class WorkspaceController extends Controller
             'slug' => ['required', 'string', 'alpha_dash', 'max:255', 'unique:workspaces,slug'],
         ]);
 
-        $user = $request->user();
-        $ownedWorkspacesCount = $user->workspaces()->wherePivot('role', 'owner')->count();
+        $userId = $request->user()->id;
 
-        if ($ownedWorkspacesCount >= $user->max_workspaces) {
-            return back()->withErrors(['name' => 'You have reached the maximum number of workspaces for your account tier.']);
-        }
+        return DB::transaction(function () use ($request, $userId): RedirectResponse {
+            $user = User::query()->lockForUpdate()->findOrFail($userId);
+            $ownedWorkspacesCount = Workspace::query()
+                ->where('owner_id', $user->id)
+                ->count();
 
-        $workspace = Workspace::create([
-            'owner_id' => $user->id,
-            'name' => $request->name,
-            'slug' => $request->slug,
-            'tier' => 'free',
-        ]);
+            if ($ownedWorkspacesCount >= $user->workspaceLimit()) {
+                return back()->withErrors(['name' => 'You have reached the maximum number of workspaces for your account plan.']);
+            }
 
-        $user->workspaces()->attach($workspace->id, ['role' => 'owner']);
+            $tier = $user->activeAccountTier();
+            $workspace = Workspace::create([
+                'owner_id' => $user->id,
+                'name' => $request->name,
+                'slug' => $request->slug,
+                'tier' => $tier === 'pro' ? 'pro' : 'free',
+                'tier_expires_at' => $tier === 'pro' ? $user->account_tier_expires_at : null,
+            ]);
 
-        $request->session()->put('active_workspace_id', $workspace->id);
+            $user->workspaces()->attach($workspace->id, ['role' => 'owner']);
 
-        return redirect()->route('workspaces.dashboard', ['workspace' => $workspace->slug]);
+            $request->session()->put('active_workspace_id', $workspace->id);
+
+            return redirect()->route('workspaces.dashboard', ['workspace' => $workspace->slug]);
+        });
     }
 
     public function settings(Workspace $workspace): Response

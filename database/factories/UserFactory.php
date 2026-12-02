@@ -41,8 +41,8 @@ class UserFactory extends Factory
             'district' => fake()->streetName(),
             'address' => fake()->streetAddress(),
             'terms' => true,
-            'account_tier' => fake()->randomElement(['free', 'pro', 'enterprise']),
-            'max_workspaces' => fake()->numberBetween(1, 5),
+            'account_tier' => 'free',
+            'max_workspaces' => 1,
             'platform_role' => 'user',
             'remember_token' => Str::random(10),
         ];

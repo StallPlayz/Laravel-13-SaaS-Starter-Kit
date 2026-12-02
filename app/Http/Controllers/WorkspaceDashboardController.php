@@ -16,6 +16,12 @@ class WorkspaceDashboardController extends Controller
             abort(403);
         }
 
+        $workspace->loadMissing('owner');
+        $workspace->setAttribute(
+            'tier',
+            $workspace->owner?->activeAccountTier() === 'pro' ? 'pro' : 'free',
+        );
+
         $user = $request->user();
         $role = $user->workspaceRole($workspace);
 
@@ -35,9 +41,9 @@ class WorkspaceDashboardController extends Controller
             $data['my_tasks'] = $workspace->tasks()
                 ->where(function ($query) use ($user) {
                     $query->where('assignee_id', $user->id)
-                          ->orWhereHas('collaborators', function ($q) use ($user) {
-                              $q->where('users.id', $user->id);
-                          });
+                        ->orWhereHas('collaborators', function ($q) use ($user) {
+                            $q->where('users.id', $user->id);
+                        });
                 })
                 ->whereIn('tasks.status', ['todo', 'in_progress', 'review'])
                 ->with('project')

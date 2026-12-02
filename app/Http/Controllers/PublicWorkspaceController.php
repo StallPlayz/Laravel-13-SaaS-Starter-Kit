@@ -10,6 +10,13 @@ class PublicWorkspaceController extends Controller
 {
     public function show(Workspace $workspace): Response
     {
+        $workspace->loadMissing('owner');
+
+        $workspace->setAttribute(
+            'tier',
+            $workspace->owner?->activeAccountTier() === 'pro' ? 'pro' : 'free',
+        );
+
         return Inertia::render('workspaces/Public', [
             'workspace' => $workspace->only(['name', 'slug', 'tier', 'settings']),
         ]);
