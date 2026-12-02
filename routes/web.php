@@ -83,8 +83,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/workspaces/{workspace:slug}/invoices/{invoice}', [InvoiceController::class, 'show'])->name('invoices.show');
     Route::patch('/workspaces/{workspace:slug}/invoices/{invoice}/status', [InvoiceController::class, 'updateStatus'])->name('invoices.updateStatus');
     Route::post('/workspaces/{workspace:slug}/invoices/{invoice}/pay', [PaymentCheckoutController::class, 'createInvoiceSnapToken'])->name('invoices.pay');
-    Route::post('/workspaces/{workspace:slug}/subscription/checkout', [PaymentCheckoutController::class, 'createSubscriptionSnapToken'])->name('workspaces.subscription.checkout');
-
     Route::get('/workspaces/{workspace:slug}/service-requests', [ServiceRequestController::class, 'index'])->name('service-requests.index');
     Route::post('/workspaces/{workspace:slug}/service-requests', [ServiceRequestController::class, 'store'])->name('service-requests.store');
     Route::patch('/workspaces/{workspace:slug}/service-requests/{serviceRequest}/status', [ServiceRequestController::class, 'updateStatus'])->name('service-requests.updateStatus');

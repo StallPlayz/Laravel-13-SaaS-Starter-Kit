@@ -16,63 +16,6 @@ use Midtrans\Snap;
 class PaymentCheckoutController extends Controller
 {
     /**
-     * Create Snap Token for Subscription upgrade (Free -> Pro)
-     */
-    public function createSubscriptionSnapToken(Request $request, Workspace $workspace, MidtransService $midtrans): JsonResponse
-    {
-        if (! Gate::allows('manage-workspace', $workspace)) {
-            abort(403);
-        }
-
-        $user = $request->user();
-        $amount = 490_000;
-        $orderId = 'SUB-'.$workspace->id.'-'.time().'-'.Str::random(4);
-
-        $params = [
-            'transaction_details' => [
-                'order_id' => $orderId,
-                'gross_amount' => (int) $amount,
-            ],
-            'customer_details' => [
-                'first_name' => $user->name,
-                'email' => $user->email,
-            ],
-            'item_details' => [
-                [
-                    'id' => 'TIER-PRO-MONTHLY',
-                    'price' => (int) $amount,
-                    'quantity' => 1,
-                    'name' => "{$workspace->name} - Pro Plan (1 Month)",
-                ],
-            ],
-        ];
-
-        try {
-            $snapToken = Snap::getSnapToken($params);
-
-            Payment::create([
-                'workspace_id' => $workspace->id,
-                'user_id' => $user->id,
-                'type' => 'subscription',
-                'order_id' => $orderId,
-                'amount' => $amount,
-                'status' => 'pending',
-                'snap_token' => $snapToken,
-            ]);
-
-            return response()->json([
-                'snap_token' => $snapToken,
-                'client_key' => $midtrans->clientKey(),
-                'snap_url' => $midtrans->snapJsUrl(),
-            ]);
-        } catch (Exception $e) {
-            return response()->json([
-                'message' => 'Failed to generate payment token: '.$e->getMessage(),
-            ], 500);
-        }
-    }
-
-    /**
      * Create Snap Token for Invoice Payment
      */
     public function createInvoiceSnapToken(Request $request, Workspace $workspace, Invoice $invoice, MidtransService $midtrans): JsonResponse
