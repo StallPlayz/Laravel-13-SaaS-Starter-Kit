@@ -16,9 +16,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * @phpstan-consistent-constructor
  */
-#[Fillable(['owner_id', 'name', 'slug', 'tier', 'settings'])]
+#[Fillable(['owner_id', 'name', 'slug', 'tier', 'tier_expires_at', 'settings'])]
 #[Casts([
     'settings' => 'array',
+    'tier_expires_at' => 'datetime',
 ])]
 class Workspace extends Model
 {

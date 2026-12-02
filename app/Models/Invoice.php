@@ -27,6 +27,7 @@ class Invoice extends Model
         'total',
         'notes',
         'payment_link',
+        'snap_token',
         'token',
     ];
 
@@ -46,7 +47,7 @@ class Invoice extends Model
             if (empty($invoice->token)) {
                 $invoice->token = Str::random(32);
             }
-            
+
             if (empty($invoice->invoice_number)) {
                 $invoice->invoice_number = static::generateInvoiceNumber($invoice->workspace_id);
             }
@@ -59,12 +60,13 @@ class Invoice extends Model
             ->orderBy('id', 'desc')
             ->first();
 
-        if (!$latestInvoice) {
+        if (! $latestInvoice) {
             return 'INV-0001';
         }
 
         $number = (int) str_replace('INV-', '', $latestInvoice->invoice_number);
-        return 'INV-' . str_pad($number + 1, 4, '0', STR_PAD_LEFT);
+
+        return 'INV-'.str_pad($number + 1, 4, '0', STR_PAD_LEFT);
     }
 
     public function workspace(): BelongsTo

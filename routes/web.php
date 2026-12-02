@@ -8,7 +8,9 @@ use App\Http\Controllers\Admin\WorkspaceController as AdminWorkspaceController;
 use App\Http\Controllers\GeoController;
 use App\Http\Controllers\GlobalDashboardController;
 use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\MidtransWebhookController;
 use App\Http\Controllers\OtpLoginController;
+use App\Http\Controllers\PaymentCheckoutController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\PublicWorkspaceController;
 use App\Http\Controllers\ServiceRequestController;
@@ -79,6 +81,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/workspaces/{workspace:slug}/invoices', [InvoiceController::class, 'store'])->name('invoices.store');
     Route::get('/workspaces/{workspace:slug}/invoices/{invoice}', [InvoiceController::class, 'show'])->name('invoices.show');
     Route::patch('/workspaces/{workspace:slug}/invoices/{invoice}/status', [InvoiceController::class, 'updateStatus'])->name('invoices.updateStatus');
+    Route::post('/workspaces/{workspace:slug}/invoices/{invoice}/pay', [PaymentCheckoutController::class, 'createInvoiceSnapToken'])->name('invoices.pay');
+    Route::post('/workspaces/{workspace:slug}/subscription/checkout', [PaymentCheckoutController::class, 'createSubscriptionSnapToken'])->name('workspaces.subscription.checkout');
 
     Route::get('/workspaces/{workspace:slug}/service-requests', [ServiceRequestController::class, 'index'])->name('service-requests.index');
     Route::post('/workspaces/{workspace:slug}/service-requests', [ServiceRequestController::class, 'store'])->name('service-requests.store');
@@ -122,6 +126,8 @@ Route::prefix('api/geo')->group(function () {
     Route::get('/countries/{countryId}/regions', [GeoController::class, 'regions']);
     Route::get('/cities', [GeoController::class, 'cities']);
 });
+
+Route::post('/api/midtrans/notification', [MidtransWebhookController::class, 'handle'])->name('midtrans.notification');
 
 require __DIR__.'/settings.php';
 

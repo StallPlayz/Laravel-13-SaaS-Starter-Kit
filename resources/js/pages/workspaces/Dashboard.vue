@@ -1,7 +1,12 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import { setLayoutProps } from '@inertiajs/vue3';
-import { Building2, Briefcase, Receipt, Inbox, CheckSquare } from '@lucide/vue';
+import { Briefcase, Receipt, Inbox, CheckSquare, Sparkles, Loader2 } from '@lucide/vue';
+import axios from 'axios';
+import { ref } from 'vue';
+import { toast } from 'vue-sonner';
+import { Button } from '@/components/ui/button';
+import { loadSnapScript } from '@/lib/midtrans';
 
 const props = defineProps<{
     workspace: any;
@@ -17,6 +22,52 @@ const props = defineProps<{
     pending_approvals?: any[];
 }>();
 
+const isUpgrading = ref(false);
+
+const upgradeToPro = async () => {
+    if (isUpgrading.value) {
+        return;
+    }
+
+    isUpgrading.value = true;
+
+    try {
+        const response = await axios.post(
+            `/workspaces/${props.workspace.slug}/subscription/checkout`
+        );
+
+        const { snap_token, client_key, snap_url } = response.data;
+        await loadSnapScript(snap_url, client_key);
+
+        if (!window.snap) {
+            toast.error('Midtrans Snap SDK could not be loaded.');
+
+            return;
+        }
+
+        window.snap.pay(snap_token, {
+            onSuccess: () => {
+                toast.success('Workspace upgraded to Pro Plan!');
+                router.reload();
+            },
+            onPending: () => {
+                toast.info('Payment pending. Complete transaction to activate Pro.');
+                router.reload();
+            },
+            onError: () => {
+                toast.error('Upgrade payment failed.');
+            },
+            onClose: () => {
+                toast.info('Upgrade modal closed.');
+            },
+        });
+    } catch (error: any) {
+        toast.error(error?.response?.data?.message || 'Failed to start upgrade checkout.');
+    } finally {
+        isUpgrading.value = false;
+    }
+};
+
 setLayoutProps({
     breadcrumbs: [
         {
@@ -27,9 +78,10 @@ setLayoutProps({
 });
 
 const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('en-US', {
+    return new Intl.NumberFormat('id-ID', {
         style: 'currency',
-        currency: 'USD',
+        currency: 'IDR',
+        maximumFractionDigits: 0,
     }).format(amount);
 };
 </script>
@@ -38,11 +90,33 @@ const formatCurrency = (amount: number) => {
     <Head :title="`${workspace.name} Dashboard`" />
 
     <div class="p-8 w-full max-w-6xl mx-auto">
-        <div class="mb-8">
-            <h1 class="text-3xl font-bold tracking-tight text-foreground">{{ workspace.name }}</h1>
-            <p class="text-sm text-muted-foreground mt-1">
-                <span class="capitalize">{{ role }}</span> Dashboard
-            </p>
+        <div class="mb-8 flex items-center justify-between">
+            <div>
+                <div class="flex items-center gap-3">
+                    <h1 class="text-3xl font-bold tracking-tight text-foreground">{{ workspace.name }}</h1>
+                    <span
+                        class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider"
+                        :class="workspace.tier === 'pro' ? 'bg-primary/10 text-primary border border-primary/20' : 'bg-muted text-muted-foreground'"
+                    >
+                        {{ workspace.tier === 'pro' ? 'Pro Plan' : 'Free Plan' }}
+                    </span>
+                </div>
+                <p class="text-sm text-muted-foreground mt-1">
+                    <span class="capitalize">{{ role }}</span> Dashboard
+                </p>
+            </div>
+
+            <Button
+                v-if="(role === 'owner' || role === 'admin') && workspace.tier !== 'pro'"
+                variant="default"
+                class="bg-gradient-to-r from-primary to-primary/80 shadow-md"
+                :disabled="isUpgrading"
+                @click="upgradeToPro"
+            >
+                <Loader2 v-if="isUpgrading" class="w-4 h-4 mr-2 animate-spin" />
+                <Sparkles v-else class="w-4 h-4 mr-2" />
+                Upgrade to Pro (Rp 490k)
+            </Button>
         </div>
 
         <!-- Owner / Admin View -->

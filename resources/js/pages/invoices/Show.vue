@@ -1,7 +1,10 @@
 <script setup lang="ts">
-import { Head, router } from '@inertiajs/vue3';
+import { Head, router, usePage } from '@inertiajs/vue3';
 import { setLayoutProps } from '@inertiajs/vue3';
-import { FileText, Download, Send, CheckCircle2, AlertCircle, XCircle } from '@lucide/vue';
+import { FileText, Download, Send, CheckCircle2, AlertCircle, XCircle, CreditCard, Loader2 } from '@lucide/vue';
+import axios from 'axios';
+import { computed, ref } from 'vue';
+import { toast } from 'vue-sonner';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -9,6 +12,7 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { loadSnapScript } from '@/lib/midtrans';
 
 const props = defineProps<{
     workspace: any;
@@ -29,10 +33,60 @@ setLayoutProps({
 });
 
 const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('en-US', {
+    return new Intl.NumberFormat('id-ID', {
         style: 'currency',
-        currency: 'USD',
+        currency: 'IDR',
+        maximumFractionDigits: 0,
     }).format(amount);
+};
+
+const page = usePage();
+const currentRole = computed(() => page.props.auth.currentRole as string);
+const canManage = computed(() => currentRole.value === 'owner' || currentRole.value === 'admin');
+const isPaying = ref(false);
+
+const payWithMidtrans = async () => {
+    if (props.invoice.status === 'paid' || isPaying.value) {
+        return;
+    }
+
+    isPaying.value = true;
+
+    try {
+        const response = await axios.post(
+            `/workspaces/${props.workspace.slug}/invoices/${props.invoice.id}/pay`
+        );
+
+        const { snap_token, client_key, snap_url } = response.data;
+        await loadSnapScript(snap_url, client_key);
+
+        if (!window.snap) {
+            toast.error('Midtrans Snap SDK could not be loaded.');
+
+            return;
+        }
+
+        window.snap.pay(snap_token, {
+            onSuccess: () => {
+                toast.success('Payment completed successfully!');
+                router.reload();
+            },
+            onPending: () => {
+                toast.info('Payment pending. Please complete transaction.');
+                router.reload();
+            },
+            onError: () => {
+                toast.error('Payment failed. Please try again.');
+            },
+            onClose: () => {
+                toast.info('Payment popup closed.');
+            },
+        });
+    } catch (error: any) {
+        toast.error(error?.response?.data?.message || 'Failed to initiate payment.');
+    } finally {
+        isPaying.value = false;
+    }
 };
 
 const updateStatus = (status: string) => {
@@ -67,9 +121,21 @@ const getStatusColor = (status: string) => {
                     {{ invoice.status.toUpperCase() }}
                 </span>
             </div>
-            
+
             <div class="flex items-center gap-2">
-                <DropdownMenu>
+                <Button
+                    v-if="invoice.status !== 'paid'"
+                    variant="default"
+                    class="bg-emerald-600 hover:bg-emerald-700 text-white font-medium shadow"
+                    :disabled="isPaying"
+                    @click="payWithMidtrans"
+                >
+                    <Loader2 v-if="isPaying" class="w-4 h-4 mr-2 animate-spin" />
+                    <CreditCard v-else class="w-4 h-4 mr-2" />
+                    Pay Now
+                </Button>
+
+                <DropdownMenu v-if="canManage">
                     <DropdownMenuTrigger as-child>
                         <Button variant="outline">
                             Update Status
@@ -98,7 +164,7 @@ const getStatusColor = (status: string) => {
                         </DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>
-                
+
                 <Button variant="default">
                     <Download class="w-4 h-4 mr-2" />
                     Download PDF
