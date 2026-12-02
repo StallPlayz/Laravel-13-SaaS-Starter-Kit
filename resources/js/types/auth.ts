@@ -7,6 +7,9 @@ export type User = {
     two_factor_enabled?: boolean;
     created_at: string;
     updated_at: string;
+    account_tier?: 'free' | 'pro' | 'enterprise';
+    account_tier_expires_at?: string | null;
+    max_workspaces?: number;
     [key: string]: unknown;
 };
 

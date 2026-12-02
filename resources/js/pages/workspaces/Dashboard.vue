@@ -1,12 +1,8 @@
 <script setup lang="ts">
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
 import { setLayoutProps } from '@inertiajs/vue3';
-import { Briefcase, Receipt, Inbox, CheckSquare, Sparkles, Loader2 } from '@lucide/vue';
-import axios from 'axios';
-import { ref } from 'vue';
-import { toast } from 'vue-sonner';
-import { Button } from '@/components/ui/button';
-import { loadSnapScript } from '@/lib/midtrans';
+import { Briefcase, Receipt, Inbox, CheckSquare } from '@lucide/vue';
+import { show as billingShow } from '@/routes/billing';
 
 const props = defineProps<{
     workspace: any;
@@ -21,52 +17,6 @@ const props = defineProps<{
     active_projects?: any[];
     pending_approvals?: any[];
 }>();
-
-const isUpgrading = ref(false);
-
-const upgradeToPro = async () => {
-    if (isUpgrading.value) {
-        return;
-    }
-
-    isUpgrading.value = true;
-
-    try {
-        const response = await axios.post(
-            `/workspaces/${props.workspace.slug}/subscription/checkout`
-        );
-
-        const { snap_token, client_key, snap_url } = response.data;
-        await loadSnapScript(snap_url, client_key);
-
-        if (!window.snap) {
-            toast.error('Midtrans Snap SDK could not be loaded.');
-
-            return;
-        }
-
-        window.snap.pay(snap_token, {
-            onSuccess: () => {
-                toast.success('Workspace upgraded to Pro Plan!');
-                router.reload();
-            },
-            onPending: () => {
-                toast.info('Payment pending. Complete transaction to activate Pro.');
-                router.reload();
-            },
-            onError: () => {
-                toast.error('Upgrade payment failed.');
-            },
-            onClose: () => {
-                toast.info('Upgrade modal closed.');
-            },
-        });
-    } catch (error: any) {
-        toast.error(error?.response?.data?.message || 'Failed to start upgrade checkout.');
-    } finally {
-        isUpgrading.value = false;
-    }
-};
 
 setLayoutProps({
     breadcrumbs: [
@@ -106,17 +56,13 @@ const formatCurrency = (amount: number) => {
                 </p>
             </div>
 
-            <Button
-                v-if="(role === 'owner' || role === 'admin') && workspace.tier !== 'pro'"
-                variant="default"
-                class="bg-gradient-to-r from-primary to-primary/80 shadow-md"
-                :disabled="isUpgrading"
-                @click="upgradeToPro"
+            <Link
+                v-if="role === 'owner' && workspace.tier !== 'pro'"
+                :href="billingShow()"
+                class="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
             >
-                <Loader2 v-if="isUpgrading" class="w-4 h-4 mr-2 animate-spin" />
-                <Sparkles v-else class="w-4 h-4 mr-2" />
-                Upgrade to Pro (Rp 490k)
-            </Button>
+                Upgrade account to Pro (Rp 490k/month)
+            </Link>
         </div>
 
         <!-- Owner / Admin View -->

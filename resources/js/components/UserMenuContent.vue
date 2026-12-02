@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link, router, usePage } from '@inertiajs/vue3';
-import { ArrowLeftRight, LogOut, Settings } from '@lucide/vue';
+import { ArrowLeftRight, LogOut, Receipt, Settings } from '@lucide/vue';
 import { computed } from 'vue';
 import {
     DropdownMenuGroup,
@@ -11,6 +11,7 @@ import {
 import UserInfo from '@/components/UserInfo.vue';
 import { logout } from '@/routes';
 import { leave as leaveImpersonation } from '@/routes/admin/impersonation';
+import { show as billingShow } from '@/routes/billing';
 import { edit } from '@/routes/profile';
 import type { User } from '@/types';
 
@@ -42,6 +43,12 @@ defineProps<Props>();
             <Link class="block w-full cursor-pointer" :href="edit()" prefetch>
                 <Settings class="mr-2 h-4 w-4" />
                 Settings
+            </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem :as-child="true">
+            <Link class="block w-full cursor-pointer" :href="billingShow()" prefetch>
+                <Receipt class="mr-2 h-4 w-4" />
+                Billing &amp; plan
             </Link>
         </DropdownMenuItem>
     </DropdownMenuGroup>
