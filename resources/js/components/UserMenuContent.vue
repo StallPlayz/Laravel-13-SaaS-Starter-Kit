@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { Link, router } from '@inertiajs/vue3';
-import { LogOut, Settings } from '@lucide/vue';
+import { Link, router, usePage } from '@inertiajs/vue3';
+import { ArrowLeftRight, LogOut, Settings } from '@lucide/vue';
+import { computed } from 'vue';
 import {
     DropdownMenuGroup,
     DropdownMenuItem,
@@ -9,6 +10,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import UserInfo from '@/components/UserInfo.vue';
 import { logout } from '@/routes';
+import { leave as leaveImpersonation } from '@/routes/admin/impersonation';
 import { edit } from '@/routes/profile';
 import type { User } from '@/types';
 
@@ -19,6 +21,11 @@ type Props = {
 const handleLogout = () => {
     router.flushAll();
 };
+
+const page = usePage();
+const isSimulationMode = computed(
+    () => page.props.auth?.isSimulationMode === true,
+);
 
 defineProps<Props>();
 </script>
@@ -39,7 +46,19 @@ defineProps<Props>();
         </DropdownMenuItem>
     </DropdownMenuGroup>
     <DropdownMenuSeparator />
-    <DropdownMenuItem :as-child="true">
+    <DropdownMenuItem v-if="isSimulationMode" :as-child="true">
+        <Link
+            class="block w-full cursor-pointer"
+            :href="leaveImpersonation()"
+            @click="handleLogout"
+            as="button"
+            data-test="switch-account-button"
+        >
+            <ArrowLeftRight class="mr-2 h-4 w-4" />
+            Switch account
+        </Link>
+    </DropdownMenuItem>
+    <DropdownMenuItem v-else :as-child="true">
         <Link
             class="block w-full cursor-pointer"
             :href="logout()"

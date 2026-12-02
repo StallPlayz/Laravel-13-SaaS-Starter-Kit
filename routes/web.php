@@ -2,6 +2,7 @@
 
 use App\Actions\Fortify\CreateNewUser;
 use App\Http\Controllers\Admin\PlatformHealthController;
+use App\Http\Controllers\Admin\SimulationAccountController;
 use App\Http\Controllers\Admin\SystemLogController as AdminLogController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\WorkspaceController as AdminWorkspaceController;
@@ -92,8 +93,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/workspaces/{workspace:slug}/directory', [WorkspaceMemberController::class, 'index'])->name('directory');
 
     Route::post('/user/support-pin', [SupportPinController::class, 'store'])->name('user.support-pin.store');
-    Route::post('/admin/impersonation/leave', [AdminUserController::class, 'leaveImpersonation'])->name('admin.impersonation.leave');
 });
+
+Route::middleware('auth')->post('/admin/impersonation/leave', [AdminUserController::class, 'leaveImpersonation'])
+    ->name('admin.impersonation.leave');
 
 Route::middleware(['auth', 'verified', EnsureSuperAdmin::class])
     ->prefix('admin')
@@ -106,6 +109,10 @@ Route::middleware(['auth', 'verified', EnsureSuperAdmin::class])
         Route::post('/workspaces/ghost/exit', [AdminWorkspaceController::class, 'exitGhostMode'])->name('workspaces.ghost.exit');
         Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
         Route::post('/users/{user}/impersonate', [AdminUserController::class, 'impersonate'])->name('users.impersonate');
+        Route::get('/simulation-accounts', [SimulationAccountController::class, 'index'])->name('simulation-accounts.index');
+        Route::post('/simulation-accounts', [SimulationAccountController::class, 'store'])->name('simulation-accounts.store');
+        Route::post('/simulation-accounts/{user}/impersonate', [SimulationAccountController::class, 'impersonate'])->name('simulation-accounts.impersonate');
+        Route::delete('/simulation-accounts/{user}', [SimulationAccountController::class, 'destroy'])->name('simulation-accounts.destroy');
         Route::get('/logs', [AdminLogController::class, 'index'])->name('logs.index');
         Route::get('/logs/download/{date}', [AdminLogController::class, 'download'])->name('logs.download');
     });

@@ -8,12 +8,18 @@ import {
     SidebarFooter,
     SidebarHeader,
 } from '@/components/ui/sidebar';
+import { index as simulationAccountsIndex } from '@/routes/admin/simulation-accounts';
 import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
     { title: 'Platform Health', href: '/admin', icon: Activity },
     { title: 'All Workspaces', href: '/admin/workspaces', icon: Building2 },
     { title: 'Global Users', href: '/admin/users', icon: Users },
+    {
+        title: 'Simulation Accounts',
+        href: simulationAccountsIndex.url(),
+        icon: Users,
+    },
     { title: 'System Logs', href: '/admin/logs', icon: ShieldAlert },
 ];
 </script>

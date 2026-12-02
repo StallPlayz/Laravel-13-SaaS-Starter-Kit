@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Mail\ImpersonationEnded;
+use App\Mail\ImpersonationStarted;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -10,8 +12,6 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 use Inertia\Inertia;
 use Inertia\Response;
-use App\Mail\ImpersonationStarted;
-use App\Mail\ImpersonationEnded;
 
 class UserController extends Controller
 {
@@ -31,11 +31,12 @@ class UserController extends Controller
         }
         $generalSearch = trim($generalSearch);
 
-        $users = User::withCount('workspaces')
+        $users = User::where('is_simulation', false)
+            ->withCount('workspaces')
             ->when($generalSearch, function ($query, $search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('name', 'ilike', "%{$search}%")
-                      ->orWhere('email', 'ilike', "%{$search}%");
+                        ->orWhere('email', 'ilike', "%{$search}%");
                 });
             })
             ->when(isset($tokens['role']), function ($query) use ($tokens) {
@@ -63,11 +64,13 @@ class UserController extends Controller
             'pin' => ['required', 'string'],
         ]);
 
+        abort_if($user->is_simulation, 404);
+
         if ($user->isSuperAdmin()) {
             return back()->with('error', 'Cannot impersonate a Super Admin.');
         }
 
-        if (!$user->support_pin || $user->support_pin !== $request->pin || $user->support_pin_expires_at?->isPast()) {
+        if (! $user->support_pin || $user->support_pin !== $request->pin || $user->support_pin_expires_at?->isPast()) {
             return back()->with('error', 'Invalid or expired Support PIN.');
         }
 
@@ -89,21 +92,27 @@ class UserController extends Controller
 
     public function leaveImpersonation(Request $request): RedirectResponse
     {
-        if (!$request->session()->has('impersonator_id')) {
+        if (! $request->session()->has('impersonator_id')) {
             return redirect()->route('dashboard');
         }
 
+        $isSimulationMode = $request->session()->pull('simulation_mode', false);
         $adminId = $request->session()->pull('impersonator_id');
         $adminName = $request->session()->pull('impersonator_name', 'A Platform Administrator');
         $owner = $request->user();
 
-        Mail::to($owner->email)->send(new ImpersonationEnded($adminName));
+        if (! $isSimulationMode) {
+            Mail::to($owner->email)->send(new ImpersonationEnded($adminName));
+        }
 
         $request->session()->forget('active_workspace_id');
         $request->session()->forget('ghost_workspace_id');
 
         Auth::loginUsingId($adminId);
+        $request->session()->regenerate();
 
-        return redirect()->route('admin.users.index')->with('success', 'Impersonation ended.');
+        return redirect()
+            ->route($isSimulationMode ? 'admin.simulation-accounts.index' : 'admin.users.index')
+            ->with('success', $isSimulationMode ? 'Switched back to your administrator account.' : 'Impersonation ended.');
     }
 }

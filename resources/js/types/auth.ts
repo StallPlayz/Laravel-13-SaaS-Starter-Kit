@@ -28,6 +28,7 @@ export type Auth = {
     availableWorkspaces?: Workspace[];
     isGhostMode?: boolean;
     isImpersonating?: boolean;
+    isSimulationMode?: boolean;
 };
 
 export type Passkey = {

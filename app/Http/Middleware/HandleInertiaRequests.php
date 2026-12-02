@@ -23,6 +23,7 @@ class HandleInertiaRequests extends Middleware
         $availableWorkspaces = collect([]);
         $isGhostMode = $request->session()->has('ghost_workspace_id');
         $isImpersonating = $request->session()->has('impersonator_id');
+        $isSimulationMode = (bool) $request->session()->get('simulation_mode', false) && $user?->is_simulation === true;
 
         if ($user) {
             if ($isGhostMode) {
@@ -32,12 +33,12 @@ class HandleInertiaRequests extends Middleware
                 $availableWorkspaces = $activeWorkspace ? collect([$activeWorkspace]) : collect([]);
             } else {
                 $activeWorkspaceId = $request->session()->get('active_workspace_id');
-                
+
                 $availableWorkspaces = $user->workspaces()->get();
 
                 if ($activeWorkspaceId) {
                     $activeWorkspace = $availableWorkspaces->firstWhere('id', $activeWorkspaceId);
-                    
+
                     if ($activeWorkspace && $activeWorkspace->pivot) {
                         $currentRole = $activeWorkspace->pivot->role;
                     }
@@ -55,6 +56,7 @@ class HandleInertiaRequests extends Middleware
                 'availableWorkspaces' => $availableWorkspaces,
                 'isGhostMode' => $isGhostMode,
                 'isImpersonating' => $isImpersonating,
+                'isSimulationMode' => $isSimulationMode,
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'flash' => [
