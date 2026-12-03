@@ -37,7 +37,8 @@ const LayoutComponent = computed(() => {
         page.url.startsWith('/dashboard') ||
         page.url.startsWith('/settings') ||
         page.url.startsWith('/my-tasks') ||
-        page.url.startsWith('/notifications');
+        page.url.startsWith('/notifications') ||
+        page.url.startsWith('/mailbox');
 
     if (user?.platform_role === 'super_admin' && !role) {
         return PlatformAdminLayout;

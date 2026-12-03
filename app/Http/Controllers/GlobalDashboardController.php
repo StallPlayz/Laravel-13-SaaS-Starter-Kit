@@ -75,7 +75,7 @@ class GlobalDashboardController extends Controller
     {
         $user = $request->user();
 
-        return Inertia::render('Notifications', [
+        return Inertia::render('Mailbox/Notifications', [
             'notifications' => $user->notifications,
         ]);
     }

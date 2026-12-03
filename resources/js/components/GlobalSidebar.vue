@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { LayoutGrid, CheckSquare, Bell, LifeBuoy, Headset } from '@lucide/vue';
+import { LayoutGrid, CheckSquare, Mail, LifeBuoy, Headset } from '@lucide/vue';
 import NavFooter from '@/components/NavFooter.vue';
 import NavMain from '@/components/NavMain.vue';
 import NavUser from '@/components/NavUser.vue';
@@ -10,12 +10,13 @@ import {
     SidebarHeader,
 } from '@/components/ui/sidebar';
 import WorkspaceSwitcher from '@/components/WorkspaceSwitcher.vue';
+import { index as mailboxIndex } from '@/routes/mailbox';
 import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
     { title: 'Global Dashboard', href: '/dashboard', icon: LayoutGrid },
     { title: 'My Tasks', href: '/my-tasks', icon: CheckSquare },
-    { title: 'Notifications', href: '/notifications', icon: Bell },
+    { title: 'Mailbox', href: mailboxIndex(), icon: Mail },
 ];
 
 const footerNavItems: NavItem[] = [

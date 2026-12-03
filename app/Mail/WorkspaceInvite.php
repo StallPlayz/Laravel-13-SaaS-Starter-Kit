@@ -31,8 +31,13 @@ class WorkspaceInvite extends Mailable
         return new Content(
             markdown: 'emails.workspace-invite',
             with: [
-                'acceptUrl' => route('invitations.accept', ['token' => $this->invitation->token]),
+                'acceptUrl' => $this->acceptUrl(),
             ]
         );
+    }
+
+    public function acceptUrl(): string
+    {
+        return route('invitations.accept', ['token' => $this->invitation->token]);
     }
 }

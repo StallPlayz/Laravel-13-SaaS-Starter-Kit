@@ -26,7 +26,8 @@ const isGlobalDashboard = computed(
         page.url.startsWith('/dashboard') ||
         page.url.startsWith('/settings') ||
         page.url.startsWith('/my-tasks') ||
-        page.url.startsWith('/notifications'),
+        page.url.startsWith('/notifications') ||
+        page.url.startsWith('/mailbox'),
 );
 
 const switchWorkspace = (workspaceId: number) => {

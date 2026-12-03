@@ -324,8 +324,7 @@ const submit = async () => {
             <div class="mb-2 text-center text-sm text-muted-foreground">
                 You are joining
                 <strong>{{ invitation.workspace.name }}</strong> as a
-                <span class="capitalize">{{ invitation.role }}</span
-                >.
+                <span class="capitalize">{{ invitation.role }}</span>.
             </div>
 
             <div v-show="step === 1" class="grid gap-6">

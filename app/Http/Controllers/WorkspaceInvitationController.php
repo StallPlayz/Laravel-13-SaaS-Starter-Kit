@@ -6,6 +6,7 @@ use App\Mail\WorkspaceInvite;
 use App\Models\User;
 use App\Models\Workspace;
 use App\Models\WorkspaceInvitation;
+use App\Services\SimulationMailboxService;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,8 +20,11 @@ use Inertia\Response;
 
 class WorkspaceInvitationController extends Controller
 {
-    public function store(Request $request, Workspace $workspace): RedirectResponse
-    {
+    public function store(
+        Request $request,
+        Workspace $workspace,
+        SimulationMailboxService $mailbox,
+    ): RedirectResponse {
         if (! Gate::allows('manage-workspace', $workspace)) {
             abort(403, 'You do not have permission to invite users to this workspace.');
         }
@@ -49,9 +53,15 @@ class WorkspaceInvitationController extends Controller
             ]
         );
 
-        Mail::to($validated['email'])->send(
-            new WorkspaceInvite($invitation, $request->user()->name, $expiresIn)
-        );
+        $mail = new WorkspaceInvite($invitation, $request->user()->name, $expiresIn);
+
+        if (! $mailbox->captureIfSimulationRecipient(
+            $mail,
+            $validated['email'],
+            $mail->acceptUrl(),
+        )) {
+            Mail::to($validated['email'])->send($mail);
+        }
 
         return back()->with('success', 'Invitation sent successfully!');
     }

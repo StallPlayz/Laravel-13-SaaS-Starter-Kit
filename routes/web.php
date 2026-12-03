@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\WorkspaceController as AdminWorkspaceController;
 use App\Http\Controllers\GeoController;
 use App\Http\Controllers\GlobalDashboardController;
 use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\MailboxController;
 use App\Http\Controllers\MidtransWebhookController;
 use App\Http\Controllers\OtpLoginController;
 use App\Http\Controllers\PaymentCheckoutController;
@@ -51,7 +52,10 @@ Route::get('/email/verify/{id}/{hash}', function (EmailVerificationRequest $requ
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', [GlobalDashboardController::class, 'index'])->name('dashboard');
     Route::get('my-tasks', [GlobalDashboardController::class, 'myTasks'])->name('my-tasks');
-    Route::get('notifications', [GlobalDashboardController::class, 'notifications'])->name('notifications');
+    Route::get('mailbox', [MailboxController::class, 'index'])->name('mailbox.index');
+    Route::get('mailbox/messages/{messageId}', [MailboxController::class, 'show'])->name('mailbox.show');
+    Route::get('mailbox/notifications', [GlobalDashboardController::class, 'notifications'])->name('mailbox.notifications');
+    Route::redirect('notifications', '/mailbox/notifications')->name('notifications');
     Route::post('notifications/{id}/read', [GlobalDashboardController::class, 'markNotificationAsRead'])->name('notifications.read');
     Route::post('/workspaces/switch', [WorkspaceController::class, 'switch'])->name('workspaces.switch');
 

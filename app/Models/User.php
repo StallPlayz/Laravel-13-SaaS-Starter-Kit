@@ -74,6 +74,12 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         return $this->hasMany(Task::class, 'assignee_id');
     }
 
+    /** @return HasMany<SimulationMailboxMessage, $this> */
+    public function simulationMailboxMessages(): HasMany
+    {
+        return $this->hasMany(SimulationMailboxMessage::class);
+    }
+
     /** @return BelongsToMany<Task, $this> */
     public function collaboratorTasks(): BelongsToMany
     {

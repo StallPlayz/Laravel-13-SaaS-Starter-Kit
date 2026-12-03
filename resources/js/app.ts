@@ -8,6 +8,7 @@ import { initializeTheme } from '@/composables/useAppearance';
 import PlatformAdminLayout from '@/layouts/app/PlatformAdminLayout.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
+import MailboxLayout from '@/layouts/mailbox/Layout.vue';
 import ProjectLayout from '@/layouts/projects/ProjectLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 import WorkspaceSettingsLayout from '@/layouts/workspaces/SettingsLayout.vue';
@@ -67,6 +68,10 @@ createInertiaApp({
                 return AuthLayout;
             case name.startsWith('Admin/'):
                 return PlatformAdminLayout;
+            case name === 'settings/Billing':
+                return AppLayout;
+            case name.startsWith('Mailbox/'):
+                return [AppLayout, MailboxLayout];
             case name.startsWith('settings/'):
                 return [AppLayout, SettingsLayout];
             case name.startsWith('workspaces/settings/'):
