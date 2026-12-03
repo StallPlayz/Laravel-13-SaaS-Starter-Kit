@@ -24,7 +24,7 @@ class ProjectController extends Controller
 
         $query = $workspace->projects()->latest();
 
-        if (!$canManage) {
+        if (! $canManage) {
             $query->whereHas('users', function ($q) use ($request) {
                 $q->where('users.id', $request->user()->id);
             });
@@ -60,7 +60,7 @@ class ProjectController extends Controller
 
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'slug' => ['required', 'string', 'alpha_dash', 'max:255', 'unique:projects,slug,NULL,id,workspace_id,' . $workspace->id],
+            'slug' => ['required', 'string', 'alpha_dash', 'max:255', 'unique:projects,slug,NULL,id,workspace_id,'.$workspace->id],
             'description' => ['nullable', 'string', 'max:1000'],
             'user_ids' => ['nullable', 'array'],
             'user_ids.*' => ['exists:users,id'],
@@ -91,7 +91,7 @@ class ProjectController extends Controller
         }
 
         $canManage = Gate::allows('manage-workspace', $workspace);
-        if (!$canManage && !$project->users()->where('users.id', $request->user()->id)->exists()) {
+        if (! $canManage && ! $project->users()->where('users.id', $request->user()->id)->exists()) {
             abort(403, 'You can only view your own projects.');
         }
 
@@ -114,7 +114,7 @@ class ProjectController extends Controller
         }
 
         $canManage = Gate::allows('manage-workspace', $workspace);
-        if (!$canManage && !$project->users()->where('users.id', $request->user()->id)->exists()) {
+        if (! $canManage && ! $project->users()->where('users.id', $request->user()->id)->exists()) {
             abort(403, 'You can only view tasks for your own projects.');
         }
 
@@ -200,7 +200,7 @@ class ProjectController extends Controller
         $isAssignee = $task->assignee_id === $request->user()->id;
         $isCollaborator = $task->collaborators()->where('users.id', $request->user()->id)->exists();
 
-        if (!$canManage && !$isAssignee && !$isCollaborator) {
+        if (! $canManage && ! $isAssignee && ! $isCollaborator) {
             abort(403, 'You can only update tasks assigned to you or that you are collaborating on.');
         }
 
@@ -242,8 +242,10 @@ class ProjectController extends Controller
             abort(404);
         }
 
-        // Only clients assigned to the project can approve/reject
-        if (!$project->users()->where('users.id', $request->user()->id)->wherePivot('role', 'client')->exists()) {
+        if (
+            ! $request->user()->hasWorkspaceRole($workspace, 'client')
+            || ! $project->users()->where('users.id', $request->user()->id)->exists()
+        ) {
             abort(403, 'Only clients assigned to this project can approve tasks.');
         }
 
@@ -304,7 +306,7 @@ class ProjectController extends Controller
 
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'slug' => ['required', 'string', 'alpha_dash', 'max:255', 'unique:projects,slug,' . $project->id . ',id,workspace_id,' . $workspace->id],
+            'slug' => ['required', 'string', 'alpha_dash', 'max:255', 'unique:projects,slug,'.$project->id.',id,workspace_id,'.$workspace->id],
             'description' => ['nullable', 'string', 'max:1000'],
             'status' => ['required', 'string', 'in:active,paused,completed,archived'],
             'user_ids' => ['nullable', 'array'],
