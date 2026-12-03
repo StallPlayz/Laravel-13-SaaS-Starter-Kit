@@ -23,7 +23,7 @@ class ServiceRequestController extends Controller
 
         $query = $workspace->serviceRequests()->with('client')->latest();
 
-        if (!$canManage) {
+        if (! $canManage) {
             $query->where('client_id', $request->user()->id);
         }
 
@@ -104,13 +104,13 @@ class ServiceRequestController extends Controller
         if ($request->type === 'project') {
             $workspace->projects()->create([
                 'name' => $request->title,
-                'slug' => Str::slug($request->title) . '-' . uniqid(),
+                'slug' => Str::slug($request->title).'-'.uniqid(),
                 'description' => $request->description,
                 'client_id' => $serviceRequest->client_id,
                 'status' => 'active',
             ]);
         } else {
-            $project = $workspace->projects()->findOrFail($request->project_id);
+            $project = $workspace->projects()->whereKey($request->project_id)->firstOrFail();
             $project->tasks()->create([
                 'title' => $request->title,
                 'description' => $request->description,

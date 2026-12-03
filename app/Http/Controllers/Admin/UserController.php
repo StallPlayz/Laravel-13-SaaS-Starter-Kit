@@ -43,7 +43,7 @@ class UserController extends Controller
                 $query->whereIn('platform_role', $tokens['role']);
             })
             ->when(isset($tokens['workspaces']), function ($query) use ($tokens) {
-                $query->has('workspaces', '=', $tokens['workspaces'][0]);
+                $query->has('workspaces', '=', (int) $tokens['workspaces'][0]);
             })
             ->when(isset($tokens['joined']), function ($query) use ($tokens) {
                 $query->whereDate('created_at', $tokens['joined'][0]);

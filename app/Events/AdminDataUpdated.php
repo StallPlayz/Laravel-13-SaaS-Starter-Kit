@@ -12,6 +12,9 @@ class AdminDataUpdated implements ShouldBroadcast
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
+    /**
+     * @param  array<string, mixed>|null  $payload
+     */
     public function __construct(
         public string $type,
         public ?array $payload = null

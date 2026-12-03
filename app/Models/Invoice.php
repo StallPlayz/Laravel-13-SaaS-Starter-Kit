@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,6 +11,7 @@ use Illuminate\Support\Str;
 
 class Invoice extends Model
 {
+    /** @use HasFactory<Factory<static>> */
     use HasFactory;
 
     protected $fillable = [
@@ -39,7 +41,7 @@ class Invoice extends Model
         'total' => 'decimal:2',
     ];
 
-    protected static function boot()
+    protected static function boot(): void
     {
         parent::boot();
 
@@ -54,7 +56,7 @@ class Invoice extends Model
         });
     }
 
-    public static function generateInvoiceNumber($workspaceId)
+    public static function generateInvoiceNumber(int $workspaceId): string
     {
         $latestInvoice = static::where('workspace_id', $workspaceId)
             ->orderBy('id', 'desc')
@@ -66,24 +68,28 @@ class Invoice extends Model
 
         $number = (int) str_replace('INV-', '', $latestInvoice->invoice_number);
 
-        return 'INV-'.str_pad($number + 1, 4, '0', STR_PAD_LEFT);
+        return 'INV-'.str_pad((string) ($number + 1), 4, '0', STR_PAD_LEFT);
     }
 
+    /** @return BelongsTo<Workspace, $this> */
     public function workspace(): BelongsTo
     {
         return $this->belongsTo(Workspace::class);
     }
 
+    /** @return BelongsTo<Project, $this> */
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function client(): BelongsTo
     {
         return $this->belongsTo(User::class, 'client_id');
     }
 
+    /** @return HasMany<InvoiceItem, $this> */
     public function items(): HasMany
     {
         return $this->hasMany(InvoiceItem::class);

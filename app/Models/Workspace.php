@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
 /**
  * @phpstan-consistent-constructor
@@ -66,8 +67,10 @@ class Workspace extends Model
 
     /**
      * Get all tasks across all projects in the workspace.
+     *
+     * @return HasManyThrough<Task, Project, $this>
      */
-    public function tasks()
+    public function tasks(): HasManyThrough
     {
         return $this->hasManyThrough(Task::class, Project::class);
     }

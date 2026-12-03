@@ -13,18 +13,19 @@ class SupportPinController extends Controller
         $user = $request->user();
         $activeWorkspaceId = $request->session()->get('active_workspace_id');
 
-        if (!$activeWorkspaceId) {
+        if (! $activeWorkspaceId) {
             return back()->with('error', 'You must have an active workspace to request support.');
         }
 
-        $workspace = $user->workspaces()->find($activeWorkspaceId);
-        
-        if (!$workspace || $workspace->pivot->role !== 'owner') {
+        $workspace = $user->workspaces()->whereKey($activeWorkspaceId)->first();
+        $role = $workspace?->pivot?->getAttribute('role');
+
+        if (! $workspace || $role !== 'owner') {
             return back()->with('error', 'Only Workspace Owners can authorize Support PINs.');
         }
 
         $pin = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
-        
+
         $user->forceFill([
             'support_pin' => $pin,
             'support_pin_expires_at' => now()->addHours(24),

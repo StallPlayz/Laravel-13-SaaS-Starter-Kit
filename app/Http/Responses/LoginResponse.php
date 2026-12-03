@@ -52,7 +52,7 @@ class LoginResponse implements LoginResponseContract
         $activeWorkspaceId = $request->session()->get('active_workspace_id');
 
         if ($activeWorkspaceId) {
-            $workspace = $user->workspaces()->find($activeWorkspaceId);
+            $workspace = $user->workspaces()->whereKey($activeWorkspaceId)->first();
             if ($workspace) {
                 return redirect()->intended("/workspaces/{$workspace->slug}/dashboard");
             }
@@ -61,6 +61,7 @@ class LoginResponse implements LoginResponseContract
         $firstWorkspace = $user->workspaces()->first();
         if ($firstWorkspace) {
             $request->session()->put('active_workspace_id', $firstWorkspace->id);
+
             return redirect()->intended("/workspaces/{$firstWorkspace->slug}/dashboard");
         }
 

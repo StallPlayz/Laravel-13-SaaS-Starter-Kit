@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\User;
 use App\Models\Workspace;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -15,6 +16,7 @@ class DatabaseSeeder extends Seeder
         $users = User::factory(100)->create();
 
         $owners = $users->random(30);
+        /** @var Collection<int, Workspace> $workspaces */
         $workspaces = collect();
 
         foreach ($owners as $owner) {

@@ -5,14 +5,13 @@ namespace App\Notifications;
 use App\Models\Task;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 class TaskAssigned extends Notification implements ShouldQueue
 {
     use Queueable;
 
-    public $task;
+    public Task $task;
 
     /**
      * Create a new notification instance.

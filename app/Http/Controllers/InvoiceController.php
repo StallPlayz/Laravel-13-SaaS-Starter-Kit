@@ -22,7 +22,7 @@ class InvoiceController extends Controller
 
         $query = $workspace->invoices()->with('project')->latest();
 
-        if (!$canManage) {
+        if (! $canManage) {
             $query->where('client_id', $request->user()->id);
         }
 
@@ -116,7 +116,7 @@ class InvoiceController extends Controller
         }
 
         $canManage = Gate::allows('manage-workspace', $workspace);
-        if (!$canManage && $invoice->client_id !== $request->user()->id) {
+        if (! $canManage && $invoice->client_id !== $request->user()->id) {
             abort(403, 'You can only view your own invoices.');
         }
 

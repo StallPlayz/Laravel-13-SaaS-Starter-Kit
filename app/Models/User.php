@@ -68,17 +68,13 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             ->withTimestamps();
     }
 
-    /**
-     * Get the tasks assigned to the user.
-     */
+    /** @return HasMany<Task, $this> */
     public function tasks(): HasMany
     {
         return $this->hasMany(Task::class, 'assignee_id');
     }
 
-    /**
-     * Get the tasks where the user is a collaborator.
-     */
+    /** @return BelongsToMany<Task, $this> */
     public function collaboratorTasks(): BelongsToMany
     {
         return $this->belongsToMany(Task::class, 'task_collaborators')
@@ -153,7 +149,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         $activeWorkspaceId = request()->session()->get('active_workspace_id');
 
         if ($activeWorkspaceId) {
-            return $this->workspaces()->find($activeWorkspaceId);
+            return $this->workspaces()->whereKey($activeWorkspaceId)->first();
         }
 
         return $this->workspaces()->first();

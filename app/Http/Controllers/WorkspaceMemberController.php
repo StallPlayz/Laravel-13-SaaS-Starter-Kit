@@ -21,7 +21,7 @@ class WorkspaceMemberController extends Controller
             // Super admin in ghost mode can view any workspace directory
         } else {
             // Ensure the user belongs to this workspace
-            if (!$user->workspaces()->where('workspaces.id', $workspace->id)->exists()) {
+            if (! $user->workspaces()->where('workspaces.id', $workspace->id)->exists()) {
                 abort(403);
             }
         }

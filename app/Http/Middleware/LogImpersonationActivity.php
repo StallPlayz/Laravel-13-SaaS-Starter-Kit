@@ -14,12 +14,12 @@ class LogImpersonationActivity
         $response = $next($request);
 
         if ($request->session()->has('impersonator_id')) {
-            
+
             $mutatingMethods = ['POST', 'PUT', 'PATCH', 'DELETE'];
             $ignoredRoutes = ['admin.impersonation.leave', 'admin.users.impersonate'];
-            
-           if (in_array($request->method(), $mutatingMethods) && !in_array($request->route()?->getName(), $ignoredRoutes)) {
-                
+
+            if (in_array($request->method(), $mutatingMethods) && ! in_array($request->route()?->getName(), $ignoredRoutes)) {
+
                 $cleanPayload = $request->except(['password', 'password_confirmation', '_token', 'pin']);
 
                 AuditLog::create([

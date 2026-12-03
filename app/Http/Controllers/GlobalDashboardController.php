@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Task;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -11,7 +13,7 @@ class GlobalDashboardController extends Controller
     public function index(Request $request): Response
     {
         $user = $request->user();
-        
+
         // Fetch all tasks assigned to the user across all workspaces
         $myTasks = $user->tasks()
             ->whereIn('tasks.status', ['todo', 'in_progress', 'review'])
@@ -32,9 +34,9 @@ class GlobalDashboardController extends Controller
         $allTasks = $myTasks->concat($collaboratorTasks)->sortByDesc('created_at')->take(10)->values();
 
         // Fetch pending approvals for projects where the user is a client
-        $pendingApprovals = \App\Models\Task::whereHas('project.users', function ($q) use ($user) {
-                $q->where('users.id', $user->id);
-            })
+        $pendingApprovals = Task::whereHas('project.users', function ($q) use ($user) {
+            $q->where('users.id', $user->id);
+        })
             ->where('requires_approval', true)
             ->where('approval_status', 'pending')
             ->with(['project.workspace'])
@@ -51,7 +53,7 @@ class GlobalDashboardController extends Controller
     public function myTasks(Request $request): Response
     {
         $user = $request->user();
-        
+
         $myTasks = $user->tasks()
             ->with(['project.workspace'])
             ->latest()
@@ -72,17 +74,17 @@ class GlobalDashboardController extends Controller
     public function notifications(Request $request): Response
     {
         $user = $request->user();
-        
+
         return Inertia::render('Notifications', [
             'notifications' => $user->notifications,
         ]);
     }
 
-    public function markNotificationAsRead(Request $request, $id)
+    public function markNotificationAsRead(Request $request, string $id): RedirectResponse
     {
         $notification = $request->user()->notifications()->findOrFail($id);
         $notification->markAsRead();
-        
+
         return back();
     }
 }

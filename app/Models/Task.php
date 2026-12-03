@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Task extends Model
 {
+    /** @use HasFactory<Factory<static>> */
     use HasFactory;
 
     protected $fillable = [
@@ -29,23 +32,27 @@ class Task extends Model
         'requires_approval' => 'boolean',
     ];
 
+    /** @return BelongsTo<Project, $this> */
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function assignee(): BelongsTo
     {
         return $this->belongsTo(User::class, 'assignee_id');
     }
 
-    public function collaborators(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    /** @return BelongsToMany<User, $this> */
+    public function collaborators(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'task_collaborators')
             ->withPivot('status')
             ->withTimestamps();
     }
 
+    /** @return BelongsTo<Milestone, $this> */
     public function milestone(): BelongsTo
     {
         return $this->belongsTo(Milestone::class);

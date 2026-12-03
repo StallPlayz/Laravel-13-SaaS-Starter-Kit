@@ -56,7 +56,7 @@ class AppServiceProvider extends ServiceProvider
                 return;
             }
 
-            if (is_string($event->message) && str_contains($event->message, 'Broadcasting [')) {
+            if (str_contains($event->message, 'Broadcasting [')) {
                 return;
             }
 

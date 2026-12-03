@@ -53,7 +53,7 @@ class PlatformHealthController extends Controller
             ];
 
             if (File::exists($logPath)) {
-                $content = file_get_contents($logPath);
+                $content = File::get($logPath);
 
                 $counts['emergency'] = substr_count($content, '.EMERGENCY:');
                 $counts['alert'] = substr_count($content, '.ALERT:');

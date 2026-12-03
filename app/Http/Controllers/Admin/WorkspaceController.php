@@ -35,10 +35,10 @@ class WorkspaceController extends Controller
             ->when($generalSearch, function ($query, $search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('name', 'ilike', "%{$search}%")
-                      ->orWhereHas('owner', function($q2) use ($search) {
-                          $q2->where('name', 'ilike', "%{$search}%")
-                            ->orWhere('email', 'ilike', "%{$search}%");
-                      });
+                        ->orWhereHas('owner', function ($q2) use ($search) {
+                            $q2->where('name', 'ilike', "%{$search}%")
+                                ->orWhere('email', 'ilike', "%{$search}%");
+                        });
                 });
             })
             ->when(isset($tokens['owner']), function ($query) use ($tokens) {
@@ -47,7 +47,7 @@ class WorkspaceController extends Controller
                 });
             })
             ->when(isset($tokens['users']), function ($query) use ($tokens) {
-                $query->has('users', '=', $tokens['users'][0]);
+                $query->has('users', '=', (int) $tokens['users'][0]);
             })
             ->when(isset($tokens['tier']), function ($query) use ($tokens) {
                 $query->whereIn('tier', $tokens['tier']);
