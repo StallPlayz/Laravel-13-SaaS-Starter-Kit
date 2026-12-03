@@ -1,11 +1,5 @@
 <script setup lang="ts">
-import {
-    LayoutGrid,
-    CheckSquare,
-    Bell,
-    LifeBuoy,
-    Headset,
-} from '@lucide/vue';
+import { LayoutGrid, CheckSquare, Bell, LifeBuoy, Headset } from '@lucide/vue';
 import NavFooter from '@/components/NavFooter.vue';
 import NavMain from '@/components/NavMain.vue';
 import NavUser from '@/components/NavUser.vue';

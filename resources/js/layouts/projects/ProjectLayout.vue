@@ -1,20 +1,24 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
+import { usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { toUrl } from '@/lib/utils';
 import type { NavItem } from '@/types';
-import { usePage } from '@inertiajs/vue3';
-import { computed } from 'vue';
 
 const page = usePage();
 const workspace = computed(() => page.props.workspace as any);
 const project = computed(() => page.props.project as any);
 const currentRole = computed(() => page.props.auth.currentRole as string);
-const canManage = computed(() => currentRole.value === 'owner' || currentRole.value === 'admin');
+const canManage = computed(
+    () => currentRole.value === 'owner' || currentRole.value === 'admin',
+);
 
 const navItems = computed<NavItem[]>(() => {
-    if (!workspace.value || !project.value) return [];
-    
+    if (!workspace.value || !project.value) {
+        return [];
+    }
+
     const items: NavItem[] = [
         {
             title: 'Overview',
@@ -40,20 +44,30 @@ const { isCurrentUrl } = useCurrentUrl();
 </script>
 
 <template>
-    <div class="flex flex-col h-full">
-        <header class="border-b bg-background px-6 py-4 flex items-center justify-between">
+    <div class="flex h-full flex-col">
+        <header
+            class="flex items-center justify-between border-b bg-background px-6 py-4"
+        >
             <div class="flex items-center gap-4">
                 <h1 class="text-xl font-bold">{{ project?.name }}</h1>
-                <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium"
-                    :class="project?.status === 'active' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200' : 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200'">
+                <span
+                    class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium"
+                    :class="
+                        project?.status === 'active'
+                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200'
+                            : 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200'
+                    "
+                >
                     {{ project?.status.toUpperCase() }}
                 </span>
             </div>
-            
+
             <div class="flex items-center gap-2">
                 <!-- Real-time presence avatars will go here -->
                 <div class="flex -space-x-2 overflow-hidden">
-                    <div class="inline-block h-8 w-8 rounded-full ring-2 ring-background bg-muted flex items-center justify-center text-xs font-medium">
+                    <div
+                        class="flex inline-block h-8 w-8 items-center justify-center rounded-full bg-muted text-xs font-medium ring-2 ring-background"
+                    >
                         You
                     </div>
                 </div>
@@ -70,7 +84,7 @@ const { isCurrentUrl } = useCurrentUrl();
                         isCurrentUrl(item.href)
                             ? 'border-primary text-primary'
                             : 'border-transparent text-muted-foreground hover:border-muted-foreground hover:text-foreground',
-                        'whitespace-nowrap border-b-2 py-4 px-1 text-sm font-medium transition-colors'
+                        'border-b-2 px-1 py-4 text-sm font-medium whitespace-nowrap transition-colors',
                     ]"
                 >
                     {{ item.title }}

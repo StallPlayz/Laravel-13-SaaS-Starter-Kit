@@ -3,7 +3,6 @@ import { usePage } from '@inertiajs/vue3';
 import {
     LayoutGrid,
     Folder,
-    CheckSquare,
     CreditCard,
     LifeBuoy,
     Headset,
@@ -49,8 +48,16 @@ const mainNavItems = computed<NavItem[]>(() => {
     ];
 
     if (currentRole.value === 'client') {
-        items.push({ title: 'Service Requests', href: requestsUrl, icon: Inbox });
-        items.push({ title: 'Approvals', href: approvalsUrl, icon: CheckCircle });
+        items.push({
+            title: 'Service Requests',
+            href: requestsUrl,
+            icon: Inbox,
+        });
+        items.push({
+            title: 'Approvals',
+            href: approvalsUrl,
+            icon: CheckCircle,
+        });
     }
 
     items.push({ title: 'My Projects', href: projectsUrl, icon: Folder });

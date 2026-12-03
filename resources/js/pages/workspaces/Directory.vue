@@ -29,7 +29,11 @@ const { isReadOnly } = useReadOnly();
 
 const page = usePage();
 const currentRole = computed(() => page.props.auth.currentRole as string);
-const canInvite = computed(() => !isReadOnly.value && (currentRole.value === 'owner' || currentRole.value === 'admin'));
+const canInvite = computed(
+    () =>
+        !isReadOnly.value &&
+        (currentRole.value === 'owner' || currentRole.value === 'admin'),
+);
 
 const form = useForm({
     email: '',

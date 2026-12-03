@@ -8,14 +8,17 @@ declare global {
                     onPending?: () => void;
                     onError?: () => void;
                     onClose?: () => void;
-                }
+                },
             ) => void;
         };
     }
 }
 
 function injectSnapStyles(): void {
-    if (typeof document === 'undefined' || document.getElementById('snap-midtrans-style')) {
+    if (
+        typeof document === 'undefined' ||
+        document.getElementById('snap-midtrans-style')
+    ) {
         return;
     }
 
@@ -44,7 +47,10 @@ function injectSnapStyles(): void {
     document.head.appendChild(style);
 }
 
-export function loadSnapScript(snapJsUrl: string, clientKey: string): Promise<void> {
+export function loadSnapScript(
+    snapJsUrl: string,
+    clientKey: string,
+): Promise<void> {
     injectSnapStyles();
 
     return new Promise((resolve, reject) => {
@@ -54,7 +60,9 @@ export function loadSnapScript(snapJsUrl: string, clientKey: string): Promise<vo
             return;
         }
 
-        const existingScript = document.querySelector(`script[src="${snapJsUrl}"]`);
+        const existingScript = document.querySelector(
+            `script[src="${snapJsUrl}"]`,
+        );
 
         if (existingScript) {
             existingScript.addEventListener('load', () => resolve());

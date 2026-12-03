@@ -2,19 +2,26 @@
 import { Head, router } from '@inertiajs/vue3';
 import { Database, HardDrive, Zap, CheckCircle2, XCircle } from '@lucide/vue';
 import {
-  Chart as ChartJS,
-  Title,
-  Tooltip,
-  Legend,
-  BarElement,
-  CategoryScale,
-  LinearScale
+    Chart as ChartJS,
+    Title,
+    Tooltip,
+    Legend,
+    BarElement,
+    CategoryScale,
+    LinearScale,
 } from 'chart.js';
 import { computed, onUnmounted, onMounted, ref, watch } from 'vue';
 import { Bar } from 'vue-chartjs';
 import { dashboard } from '@/routes/admin';
 
-ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
+ChartJS.register(
+    CategoryScale,
+    LinearScale,
+    BarElement,
+    Title,
+    Tooltip,
+    Legend,
+);
 
 const props = defineProps<{
     vitals: {
@@ -50,17 +57,25 @@ defineOptions({
 const vitals = ref(props.vitals);
 const telemetry = ref(props.telemetry);
 
-watch(() => props.telemetry, (newTelemetry) => {
-    telemetry.value = newTelemetry;
-}, { deep: true });
+watch(
+    () => props.telemetry,
+    (newTelemetry) => {
+        telemetry.value = newTelemetry;
+    },
+    { deep: true },
+);
 
 const isCtrlPressed = ref(false);
 
 const handleKeyDown = (e: KeyboardEvent) => {
-    if (e.key === 'Control' || e.key === 'Meta') isCtrlPressed.value = true;
+    if (e.key === 'Control' || e.key === 'Meta') {
+        isCtrlPressed.value = true;
+    }
 };
 const handleKeyUp = (e: KeyboardEvent) => {
-    if (e.key === 'Control' || e.key === 'Meta') isCtrlPressed.value = false;
+    if (e.key === 'Control' || e.key === 'Meta') {
+        isCtrlPressed.value = false;
+    }
 };
 
 onMounted(() => {
@@ -68,20 +83,32 @@ onMounted(() => {
     window.addEventListener('keyup', handleKeyUp);
 
     if (typeof window !== 'undefined' && window.Echo) {
-        window.Echo.private('admin.health')
-            .listen('.AdminDataUpdated', (e: { type: string, payload?: { level: string } }) => {
+        window.Echo.private('admin.health').listen(
+            '.AdminDataUpdated',
+            (e: { type: string; payload?: { level: string } }) => {
                 if (e.type === 'log' && e.payload) {
-                    console.log('Reverb ping received! Level:', e.payload.level);
+                    console.log(
+                        'Reverb ping received! Level:',
+                        e.payload.level,
+                    );
 
                     const todayIndex = telemetry.value.labels.length - 1;
-                    const level = e.payload.level.toLowerCase() as keyof typeof telemetry.value;
+                    const level =
+                        e.payload.level.toLowerCase() as keyof typeof telemetry.value;
 
-                    if (level in telemetry.value && level !== 'labels' && level !== 'dates') {
+                    if (
+                        level in telemetry.value &&
+                        level !== 'labels' &&
+                        level !== 'dates'
+                    ) {
                         (telemetry.value[level] as number[])[todayIndex]++;
-                        telemetry.value[level] = [...(telemetry.value[level] as number[])] as any;
+                        telemetry.value[level] = [
+                            ...(telemetry.value[level] as number[]),
+                        ] as any;
                     }
                 }
-            });
+            },
+        );
     }
 });
 
@@ -144,15 +171,18 @@ const chartData = computed(() => ({
             backgroundColor: '#64748b', // slate-500
             data: telemetry.value.debug,
             borderRadius: 4,
-        }
-    ]
+        },
+    ],
 }));
 
 const hoverOutlinePlugin = {
     id: 'hoverOutline',
     afterDraw(chart: any) {
         const activeElements = chart.getActiveElements();
-        if (!activeElements.length) return;
+
+        if (!activeElements.length) {
+            return;
+        }
 
         const ctx = chart.ctx;
         ctx.save();
@@ -161,7 +191,10 @@ const hoverOutlinePlugin = {
             activeElements.forEach(({ datasetIndex, index }: any) => {
                 const meta = chart.getDatasetMeta(datasetIndex);
                 const element = meta.data[index];
-                if (!element) return;
+
+                if (!element) {
+                    return;
+                }
 
                 ctx.beginPath();
                 const left = element.x - element.width / 2;
@@ -170,7 +203,8 @@ const hoverOutlinePlugin = {
 
                 ctx.rect(left - 2, top - 2, element.width + 4, height + 4);
                 ctx.lineWidth = 2;
-                ctx.strokeStyle = chart.data.datasets[datasetIndex].backgroundColor;
+                ctx.strokeStyle =
+                    chart.data.datasets[datasetIndex].backgroundColor;
                 ctx.stroke();
             });
         } else {
@@ -183,11 +217,20 @@ const hoverOutlinePlugin = {
             activeElements.forEach(({ datasetIndex }: any) => {
                 const meta = chart.getDatasetMeta(datasetIndex);
                 const element = meta.data[index];
-                if (!element) return;
+
+                if (!element) {
+                    return;
+                }
 
                 if (element.base !== element.y) {
-                    if (element.y < minTop) minTop = element.y;
-                    if (element.base > maxBase) maxBase = element.base;
+                    if (element.y < minTop) {
+                        minTop = element.y;
+                    }
+
+                    if (element.base > maxBase) {
+                        maxBase = element.base;
+                    }
+
                     x = element.x;
                     width = element.width;
                 }
@@ -206,14 +249,16 @@ const hoverOutlinePlugin = {
         }
 
         ctx.restore();
-    }
+    },
 };
 
 const chartOptions = computed(() => ({
     responsive: true,
     maintainAspectRatio: false,
     onClick: (event: any, elements: any[], chart: any) => {
-        if (!elements.length) return;
+        if (!elements.length) {
+            return;
+        }
 
         const element = elements[0];
         const dataIndex = element.index;
@@ -231,43 +276,47 @@ const chartOptions = computed(() => ({
         router.get('/admin/logs', { search });
     },
     onHover: (event: any, elements: any[]) => {
-        event.native.target.style.cursor = elements.length ? 'pointer' : 'default';
+        event.native.target.style.cursor = elements.length
+            ? 'pointer'
+            : 'default';
     },
     interaction: {
-        mode: (isCtrlPressed.value ? 'dataset' : 'index') as 'dataset' | 'index',
+        mode: (isCtrlPressed.value ? 'dataset' : 'index') as
+            'dataset' | 'index',
         intersect: isCtrlPressed.value,
     },
     plugins: {
         legend: {
             position: 'bottom' as const,
-            labels: { color: '#9ca3af' }
+            labels: { color: '#9ca3af' },
         },
         tooltip: {
-            mode: (isCtrlPressed.value ? 'dataset' : 'index') as 'dataset' | 'index',
+            mode: (isCtrlPressed.value ? 'dataset' : 'index') as
+                'dataset' | 'index',
             intersect: isCtrlPressed.value,
             callbacks: {
                 footer: () => {
                     return [
                         '',
                         'Click to view logs for this day',
-                        'Ctrl+Click to filter by specific severity'
+                        'Ctrl+Click to filter by specific severity',
                     ];
-                }
-            }
+                },
+            },
         },
     },
     scales: {
         x: {
             stacked: true,
             grid: { display: false },
-            ticks: { color: '#9ca3af' }
+            ticks: { color: '#9ca3af' },
         },
         y: {
             stacked: true,
             grid: { color: '#374151' },
-            ticks: { color: '#9ca3af', precision: 0 }
-        }
-    }
+            ticks: { color: '#9ca3af', precision: 0 },
+        },
+    },
 }));
 </script>
 
@@ -279,58 +328,87 @@ const chartOptions = computed(() => ({
             Platform Health
         </h1>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-            <div class="rounded-xl border bg-card text-card-foreground shadow-sm p-6 flex items-center justify-between">
+        <div class="mb-8 grid grid-cols-1 gap-6 md:grid-cols-3">
+            <div
+                class="flex items-center justify-between rounded-xl border bg-card p-6 text-card-foreground shadow-sm"
+            >
                 <div class="flex items-center gap-4">
-                    <div class="p-3 bg-primary/10 rounded-lg text-primary">
-                        <Database class="w-6 h-6" />
+                    <div class="rounded-lg bg-primary/10 p-3 text-primary">
+                        <Database class="h-6 w-6" />
                     </div>
                     <div>
-                        <p class="text-sm font-medium text-muted-foreground">PostgreSQL</p>
+                        <p class="text-sm font-medium text-muted-foreground">
+                            PostgreSQL
+                        </p>
                         <h3 class="text-xl font-bold">Database</h3>
                     </div>
                 </div>
-                <CheckCircle2 v-if="vitals.database" class="w-8 h-8 text-emerald-500" />
-                <XCircle v-else class="w-8 h-8 text-destructive" />
+                <CheckCircle2
+                    v-if="vitals.database"
+                    class="h-8 w-8 text-emerald-500"
+                />
+                <XCircle v-else class="h-8 w-8 text-destructive" />
             </div>
 
-            <div class="rounded-xl border bg-card text-card-foreground shadow-sm p-6 flex items-center justify-between">
+            <div
+                class="flex items-center justify-between rounded-xl border bg-card p-6 text-card-foreground shadow-sm"
+            >
                 <div class="flex items-center gap-4">
-                    <div class="p-3 bg-primary/10 rounded-lg text-primary">
-                        <Zap class="w-6 h-6" />
+                    <div class="rounded-lg bg-primary/10 p-3 text-primary">
+                        <Zap class="h-6 w-6" />
                     </div>
                     <div>
-                        <p class="text-sm font-medium text-muted-foreground">Redis / Store</p>
+                        <p class="text-sm font-medium text-muted-foreground">
+                            Redis / Store
+                        </p>
                         <h3 class="text-xl font-bold">Cache</h3>
                     </div>
                 </div>
-                <CheckCircle2 v-if="vitals.cache" class="w-8 h-8 text-emerald-500" />
-                <XCircle v-else class="w-8 h-8 text-destructive" />
+                <CheckCircle2
+                    v-if="vitals.cache"
+                    class="h-8 w-8 text-emerald-500"
+                />
+                <XCircle v-else class="h-8 w-8 text-destructive" />
             </div>
 
-            <div class="rounded-xl border bg-card text-card-foreground shadow-sm p-6 flex items-center justify-between">
+            <div
+                class="flex items-center justify-between rounded-xl border bg-card p-6 text-card-foreground shadow-sm"
+            >
                 <div class="flex items-center gap-4">
-                    <div class="p-3 bg-primary/10 rounded-lg text-primary">
-                        <HardDrive class="w-6 h-6" />
+                    <div class="rounded-lg bg-primary/10 p-3 text-primary">
+                        <HardDrive class="h-6 w-6" />
                     </div>
                     <div>
-                        <p class="text-sm font-medium text-muted-foreground">Local Disk</p>
+                        <p class="text-sm font-medium text-muted-foreground">
+                            Local Disk
+                        </p>
                         <h3 class="text-xl font-bold">Storage</h3>
                     </div>
                 </div>
-                <CheckCircle2 v-if="vitals.storage" class="w-8 h-8 text-emerald-500" />
-                <XCircle v-else class="w-8 h-8 text-destructive" />
+                <CheckCircle2
+                    v-if="vitals.storage"
+                    class="h-8 w-8 text-emerald-500"
+                />
+                <XCircle v-else class="h-8 w-8 text-destructive" />
             </div>
         </div>
 
-        <div class="rounded-xl border bg-card text-card-foreground shadow-sm p-6">
+        <div
+            class="rounded-xl border bg-card p-6 text-card-foreground shadow-sm"
+        >
             <div class="mb-4">
                 <h3 class="text-lg font-medium">7-Day System Pulse</h3>
-                <p class="text-sm text-muted-foreground">Log severity volume across the platform.</p>
+                <p class="text-sm text-muted-foreground">
+                    Log severity volume across the platform.
+                </p>
             </div>
 
             <div class="relative h-[400px] w-full">
-                <Bar :data="chartData" :options="chartOptions" :plugins="[hoverOutlinePlugin]" />
+                <Bar
+                    :data="chartData"
+                    :options="chartOptions"
+                    :plugins="[hoverOutlinePlugin]"
+                />
             </div>
         </div>
     </div>

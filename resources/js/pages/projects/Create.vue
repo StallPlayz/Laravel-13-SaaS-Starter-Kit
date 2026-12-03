@@ -44,7 +44,7 @@ const submit = () => {
 <template>
     <Head title="Create Project" />
 
-    <div class="max-w-2xl mx-auto py-10">
+    <div class="mx-auto max-w-2xl py-10">
         <form @submit.prevent="submit">
             <div class="flex flex-col space-y-6">
                 <Heading
@@ -91,33 +91,46 @@ const submit = () => {
                             type="text"
                             class="mt-1 block w-full"
                         />
-                        <InputError class="mt-2" :message="form.errors.description" />
+                        <InputError
+                            class="mt-2"
+                            :message="form.errors.description"
+                        />
                     </div>
 
                     <div class="grid gap-2">
-                        <Label for="user_ids">Assign Members & Clients (Optional)</Label>
+                        <Label for="user_ids"
+                            >Assign Members & Clients (Optional)</Label
+                        >
                         <select
                             id="user_ids"
                             v-model="form.user_ids"
                             :disabled="isReadOnly"
                             multiple
-                            class="flex min-h-[120px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                            class="flex min-h-[120px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                         >
-                            <option v-for="user in users" :key="user.id" :value="user.id">
+                            <option
+                                v-for="user in users"
+                                :key="user.id"
+                                :value="user.id"
+                            >
                                 {{ user.name }} ({{ user.email }})
                             </option>
                         </select>
-                        <p class="text-xs text-muted-foreground">Hold Ctrl/Cmd to select multiple users.</p>
-                        <InputError class="mt-2" :message="form.errors.user_ids" />
+                        <p class="text-xs text-muted-foreground">
+                            Hold Ctrl/Cmd to select multiple users.
+                        </p>
+                        <InputError
+                            class="mt-2"
+                            :message="form.errors.user_ids"
+                        />
                     </div>
                 </div>
             </div>
 
-            <div class="mt-10 flex items-center gap-4 border-t border-border pt-10">
-                <Button
-                    type="submit"
-                    :disabled="isReadOnly || form.processing"
-                >
+            <div
+                class="mt-10 flex items-center gap-4 border-t border-border pt-10"
+            >
+                <Button type="submit" :disabled="isReadOnly || form.processing">
                     Create Project
                 </Button>
             </div>

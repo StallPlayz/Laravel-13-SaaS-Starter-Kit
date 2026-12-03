@@ -7,9 +7,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useReadOnly } from '@/composables/useReadOnly';
-import type { Workspace } from '@/types';
 import { settings } from '@/routes/workspaces';
 import { appearance } from '@/routes/workspaces/settings';
+import type { Workspace } from '@/types';
 
 const props = defineProps<{
     workspace: Workspace;
@@ -69,14 +69,15 @@ const submit = () => {
                         placeholder="https://example.com"
                         class="mt-1 block w-full"
                     />
-                    <InputError class="mt-2"
+                    <InputError
+                        class="mt-2"
                         :message="form.errors['settings.website_url']"
                     />
                 </div>
 
                 <div class="grid gap-2">
                     <Label for="theme_color">Theme Color</Label>
-                    <div class="flex items-center gap-2 mt-1">
+                    <div class="mt-1 flex items-center gap-2">
                         <input
                             id="theme_color"
                             v-model="form.settings.theme_color"
@@ -92,7 +93,8 @@ const submit = () => {
                             placeholder="#ffffff"
                         />
                     </div>
-                    <InputError class="mt-2"
+                    <InputError
+                        class="mt-2"
                         :message="form.errors['settings.theme_color']"
                     />
                 </div>
@@ -100,10 +102,7 @@ const submit = () => {
         </div>
 
         <div class="mt-10 flex items-center gap-4 border-t border-border pt-10">
-            <Button
-                type="submit"
-                :disabled="isReadOnly || form.processing"
-            >
+            <Button type="submit" :disabled="isReadOnly || form.processing">
                 Save Changes
             </Button>
         </div>

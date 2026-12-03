@@ -46,7 +46,11 @@ defineProps<Props>();
             </Link>
         </DropdownMenuItem>
         <DropdownMenuItem :as-child="true">
-            <Link class="block w-full cursor-pointer" :href="billingShow()" prefetch>
+            <Link
+                class="block w-full cursor-pointer"
+                :href="billingShow()"
+                prefetch
+            >
                 <Receipt class="mr-2 h-4 w-4" />
                 Billing &amp; plan
             </Link>

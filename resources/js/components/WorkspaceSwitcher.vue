@@ -21,11 +21,12 @@ const activeWorkspace = computed(() => page.props.auth.activeWorkspace);
 const availableWorkspaces = computed(
     () => page.props.auth.availableWorkspaces || [],
 );
-const isGlobalDashboard = computed(() => 
-    page.url.startsWith('/dashboard') || 
-    page.url.startsWith('/settings') || 
-    page.url.startsWith('/my-tasks') || 
-    page.url.startsWith('/notifications')
+const isGlobalDashboard = computed(
+    () =>
+        page.url.startsWith('/dashboard') ||
+        page.url.startsWith('/settings') ||
+        page.url.startsWith('/my-tasks') ||
+        page.url.startsWith('/notifications'),
 );
 
 const switchWorkspace = (workspaceId: number) => {
@@ -53,20 +54,31 @@ const switchWorkspace = (workspaceId: number) => {
                             class="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground"
                         >
                             <Home v-if="isGlobalDashboard" class="size-4" />
-                            <span v-else>{{ activeWorkspace?.name?.charAt(0) || 'W' }}</span>
+                            <span v-else>{{
+                                activeWorkspace?.name?.charAt(0) || 'W'
+                            }}</span>
                         </div>
                         <div
                             class="grid flex-1 text-left text-sm leading-tight"
                         >
                             <span class="truncate font-semibold">{{
-                                isGlobalDashboard ? 'Global Dashboard' : (activeWorkspace?.name || 'Select Workspace')
+                                isGlobalDashboard
+                                    ? 'Global Dashboard'
+                                    : activeWorkspace?.name ||
+                                      'Select Workspace'
                             }}</span>
-                            <span class="truncate text-xs" v-if="!isGlobalDashboard">{{
-                                activeWorkspace?.tier === 'pro'
-                                    ? 'Pro Plan'
-                                    : 'Free Plan'
-                            }}</span>
-                            <span class="truncate text-xs" v-else>Personal Account</span>
+                            <span
+                                class="truncate text-xs"
+                                v-if="!isGlobalDashboard"
+                                >{{
+                                    activeWorkspace?.tier === 'pro'
+                                        ? 'Pro Plan'
+                                        : 'Free Plan'
+                                }}</span
+                            >
+                            <span class="truncate text-xs" v-else
+                                >Personal Account</span
+                            >
                         </div>
                         <ChevronsUpDown class="ml-auto size-4" />
                     </SidebarMenuButton>
@@ -97,7 +109,10 @@ const switchWorkspace = (workspaceId: number) => {
                         </Link>
                     </DropdownMenuItem>
 
-                    <DropdownMenuItem as-child v-if="!isGlobalDashboard && activeWorkspace">
+                    <DropdownMenuItem
+                        as-child
+                        v-if="!isGlobalDashboard && activeWorkspace"
+                    >
                         <Link
                             :href="`/workspaces/${activeWorkspace.slug}/settings`"
                             class="flex w-full cursor-pointer items-center gap-2 p-2"
@@ -128,7 +143,10 @@ const switchWorkspace = (workspaceId: number) => {
                         </div>
                         {{ workspace.name }}
                         <Check
-                            v-if="!isGlobalDashboard && workspace.id === activeWorkspace?.id"
+                            v-if="
+                                !isGlobalDashboard &&
+                                workspace.id === activeWorkspace?.id
+                            "
                             class="ml-auto size-4"
                         />
                     </DropdownMenuItem>

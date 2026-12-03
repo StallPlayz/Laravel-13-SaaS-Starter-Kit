@@ -77,11 +77,15 @@ const startCheckout = async (): Promise<void> => {
 
         window.snap.pay(snap_token, {
             onSuccess: () => {
-                toast.success('Payment submitted. Pro activates after Midtrans confirms it.');
+                toast.success(
+                    'Payment submitted. Pro activates after Midtrans confirms it.',
+                );
                 window.location.reload();
             },
             onPending: () => {
-                toast.info('Payment pending. Pro activates after Midtrans confirms it.');
+                toast.info(
+                    'Payment pending. Pro activates after Midtrans confirms it.',
+                );
                 window.location.reload();
             },
             onError: () => {
@@ -93,7 +97,8 @@ const startCheckout = async (): Promise<void> => {
         });
     } catch (error: unknown) {
         const message =
-            axios.isAxiosError(error) && typeof error.response?.data?.message === 'string'
+            axios.isAxiosError(error) &&
+            typeof error.response?.data?.message === 'string'
                 ? error.response.data.message
                 : 'Failed to start Pro checkout.';
 
@@ -114,24 +119,36 @@ const startCheckout = async (): Promise<void> => {
             description="Manage the plan for the workspaces you own."
         />
 
-        <section class="space-y-4 rounded-xl border bg-card p-6 text-card-foreground">
+        <section
+            class="space-y-4 rounded-xl border bg-card p-6 text-card-foreground"
+        >
             <div class="flex flex-wrap items-start justify-between gap-4">
                 <div class="space-y-1">
                     <h2 class="text-lg font-semibold capitalize">
                         {{ plan.tier }} account
                     </h2>
                     <p class="text-sm text-muted-foreground">
-                        {{ plan.owned_workspaces }} of {{ plan.workspace_limit }}
+                        {{ plan.owned_workspaces }} of
+                        {{ plan.workspace_limit }}
                         owned workspaces in use.
                     </p>
-                    <p v-if="plan.tier === 'pro'" class="text-sm text-muted-foreground">
-                        Pro access ends {{ formatDate(plan.expires_at) }}. Renew manually to keep Pro.
+                    <p
+                        v-if="plan.tier === 'pro'"
+                        class="text-sm text-muted-foreground"
+                    >
+                        Pro access ends {{ formatDate(plan.expires_at) }}. Renew
+                        manually to keep Pro.
                     </p>
-                    <p v-else-if="plan.tier === 'free'" class="text-sm text-muted-foreground">
-                        Free includes one owned workspace. Invited workspaces do not count toward this limit.
+                    <p
+                        v-else-if="plan.tier === 'free'"
+                        class="text-sm text-muted-foreground"
+                    >
+                        Free includes one owned workspace. Invited workspaces do
+                        not count toward this limit.
                     </p>
                     <p v-else class="text-sm text-muted-foreground">
-                        Enterprise limits are managed by your Syncdesk agreement.
+                        Enterprise limits are managed by your Syncdesk
+                        agreement.
                     </p>
                 </div>
 
@@ -140,23 +157,35 @@ const startCheckout = async (): Promise<void> => {
                     :disabled="isCheckingOut"
                     @click="startCheckout"
                 >
-                    {{ isCheckingOut ? 'Starting checkout…' : plan.tier === 'pro' ? 'Renew Pro' : 'Upgrade to Pro' }}
+                    {{
+                        isCheckingOut
+                            ? 'Starting checkout…'
+                            : plan.tier === 'pro'
+                              ? 'Renew Pro'
+                              : 'Upgrade to Pro'
+                    }}
                     · {{ formatCurrency(plan.monthly_price) }}/month
                 </Button>
             </div>
 
             <p class="border-t pt-4 text-sm text-muted-foreground">
-                Pro is a one-time monthly payment in this version. Automatic renewal is not enabled;
-                the account owner must renew before the expiry date. A confirmed Pro account covers
-                all workspaces it owns, up to five. Teammates invited to a workspace can use its
+                Pro is a one-time monthly payment in this version. Automatic
+                renewal is not enabled; the account owner must renew before the
+                expiry date. A confirmed Pro account covers all workspaces it
+                owns, up to five. Teammates invited to a workspace can use its
                 features without buying their own plan.
             </p>
         </section>
 
-        <section class="space-y-4 rounded-xl border bg-card p-6 text-card-foreground">
+        <section
+            class="space-y-4 rounded-xl border bg-card p-6 text-card-foreground"
+        >
             <h2 class="text-lg font-semibold">Recent Pro payments</h2>
 
-            <p v-if="recentPayments.length === 0" class="text-sm text-muted-foreground">
+            <p
+                v-if="recentPayments.length === 0"
+                class="text-sm text-muted-foreground"
+            >
                 No Pro payments yet.
             </p>
             <div v-else class="divide-y">
@@ -165,7 +194,9 @@ const startCheckout = async (): Promise<void> => {
                     :key="payment.id"
                     class="flex flex-wrap items-center justify-between gap-2 py-3 text-sm"
                 >
-                    <span>{{ formatDate(payment.settled_at || payment.created_at) }}</span>
+                    <span>{{
+                        formatDate(payment.settled_at || payment.created_at)
+                    }}</span>
                     <span class="capitalize">{{ payment.status }}</span>
                     <span>{{ formatCurrency(payment.amount) }}</span>
                 </div>

@@ -1,10 +1,8 @@
 <script setup lang="ts">
 import { useForm, usePage } from '@inertiajs/vue3';
-import { ref, computed } from 'vue';
+import { computed } from 'vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import {
     Dialog,
     DialogContent,
@@ -13,6 +11,8 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 const props = defineProps<{
     workspace: any;
@@ -25,7 +25,9 @@ const emit = defineEmits(['close']);
 
 const page = usePage();
 const currentRole = computed(() => page.props.auth.currentRole as string);
-const canAssign = computed(() => currentRole.value === 'owner' || currentRole.value === 'admin');
+const canAssign = computed(
+    () => currentRole.value === 'owner' || currentRole.value === 'admin',
+);
 
 const form = useForm({
     title: '',
@@ -38,12 +40,15 @@ const form = useForm({
 });
 
 const submit = () => {
-    form.post(`/workspaces/${props.workspace.slug}/projects/${props.project.slug}/tasks`, {
-        onSuccess: () => {
-            form.reset();
-            emit('close');
+    form.post(
+        `/workspaces/${props.workspace.slug}/projects/${props.project.slug}/tasks`,
+        {
+            onSuccess: () => {
+                form.reset();
+                emit('close');
+            },
         },
-    });
+    );
 };
 </script>
 
@@ -88,7 +93,7 @@ const submit = () => {
                         <select
                             id="status"
                             v-model="form.status"
-                            class="flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                            class="flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             <option value="todo">To Do</option>
                             <option value="in_progress">In Progress</option>
@@ -103,7 +108,7 @@ const submit = () => {
                         <select
                             id="priority"
                             v-model="form.priority"
-                            class="flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                            class="flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             <option value="low">Low</option>
                             <option value="medium">Medium</option>
@@ -116,11 +121,7 @@ const submit = () => {
 
                 <div class="grid gap-2">
                     <Label for="due_date">Due Date</Label>
-                    <Input
-                        id="due_date"
-                        v-model="form.due_date"
-                        type="date"
-                    />
+                    <Input id="due_date" v-model="form.due_date" type="date" />
                     <InputError :message="form.errors.due_date" />
                 </div>
 
@@ -129,10 +130,14 @@ const submit = () => {
                     <select
                         id="assignee_id"
                         v-model="form.assignee_id"
-                        class="flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                        class="flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                     >
                         <option value="">Unassigned</option>
-                        <option v-for="member in members" :key="member.id" :value="member.id">
+                        <option
+                            v-for="member in members"
+                            :key="member.id"
+                            :value="member.id"
+                        >
                             {{ member.name }}
                         </option>
                     </select>
@@ -145,18 +150,28 @@ const submit = () => {
                         id="collaborator_ids"
                         v-model="form.collaborator_ids"
                         multiple
-                        class="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                        class="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                        <option v-for="member in members" :key="member.id" :value="member.id">
+                        <option
+                            v-for="member in members"
+                            :key="member.id"
+                            :value="member.id"
+                        >
                             {{ member.name }}
                         </option>
                     </select>
-                    <p class="text-xs text-muted-foreground">Hold Ctrl/Cmd to select multiple.</p>
+                    <p class="text-xs text-muted-foreground">
+                        Hold Ctrl/Cmd to select multiple.
+                    </p>
                     <InputError :message="form.errors.collaborator_ids" />
                 </div>
 
                 <DialogFooter class="pt-4">
-                    <Button type="button" variant="outline" @click="emit('close')">
+                    <Button
+                        type="button"
+                        variant="outline"
+                        @click="emit('close')"
+                    >
                         Cancel
                     </Button>
                     <Button type="submit" :disabled="form.processing">

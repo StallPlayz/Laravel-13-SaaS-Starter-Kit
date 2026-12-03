@@ -7,8 +7,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useReadOnly } from '@/composables/useReadOnly';
-import type { Workspace } from '@/types';
 import { settings } from '@/routes/workspaces';
+import type { Workspace } from '@/types';
 
 const props = defineProps<{
     workspace: Workspace;
@@ -98,7 +98,8 @@ const submit = () => {
                         placeholder="We build awesome things."
                         class="mt-1 block w-full"
                     />
-                    <InputError class="mt-2"
+                    <InputError
+                        class="mt-2"
                         :message="form.errors['settings.description']"
                     />
                 </div>
@@ -106,10 +107,7 @@ const submit = () => {
         </div>
 
         <div class="mt-10 flex items-center gap-4 border-t border-border pt-10">
-            <Button
-                type="submit"
-                :disabled="isReadOnly || form.processing"
-            >
+            <Button type="submit" :disabled="isReadOnly || form.processing">
                 Save Changes
             </Button>
         </div>

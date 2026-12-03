@@ -301,7 +301,8 @@ const handleSelection = async (field: FormKeys) => {
     validateField(field);
 };
 
-const debouncedValidators: Partial<Record<FormKeys, (...args: any[]) => void>> = {};
+const debouncedValidators: Partial<Record<FormKeys, (...args: any[]) => void>> =
+    {};
 
 const debouncedValidate = (field: FormKeys) => {
     if (!debouncedValidators[field]) {
@@ -309,7 +310,7 @@ const debouncedValidate = (field: FormKeys) => {
             validateField(f);
         }, 1000);
     }
-    
+
     debouncedValidators[field]!(field);
 };
 

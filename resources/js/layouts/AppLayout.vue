@@ -4,10 +4,10 @@ import { computed, watch } from 'vue';
 import { toast } from 'vue-sonner';
 import { Toaster } from '@/components/ui/sonner';
 import AdminSidebarLayout from '@/layouts/app/AdminSidebarLayout.vue';
+import GlobalSidebarLayout from '@/layouts/app/GlobalSidebarLayout.vue';
 import MemberClientSidebarLayout from '@/layouts/app/MemberClientSidebarLayout.vue';
 import OwnerSidebarLayout from '@/layouts/app/OwnerSidebarLayout.vue';
 import PlatformAdminLayout from '@/layouts/app/PlatformAdminLayout.vue';
-import GlobalSidebarLayout from '@/layouts/app/GlobalSidebarLayout.vue';
 import type { BreadcrumbItem } from '@/types';
 
 const { breadcrumbs = [] } = defineProps<{
@@ -33,10 +33,11 @@ watch(
 const LayoutComponent = computed(() => {
     const user = page.props.auth?.user;
     const role = page.props.auth?.currentRole;
-    const isGlobalDashboard = page.url.startsWith('/dashboard') || 
-                              page.url.startsWith('/settings') || 
-                              page.url.startsWith('/my-tasks') || 
-                              page.url.startsWith('/notifications');
+    const isGlobalDashboard =
+        page.url.startsWith('/dashboard') ||
+        page.url.startsWith('/settings') ||
+        page.url.startsWith('/my-tasks') ||
+        page.url.startsWith('/notifications');
 
     if (user?.platform_role === 'super_admin' && !role) {
         return PlatformAdminLayout;

@@ -1,19 +1,21 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
+import { usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
 import Heading from '@/components/Heading.vue';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { toUrl } from '@/lib/utils';
 import type { NavItem } from '@/types';
-import { usePage } from '@inertiajs/vue3';
-import { computed } from 'vue';
 
 const page = usePage();
 const workspace = computed(() => page.props.workspace as any);
 
 const sidebarNavItems = computed<NavItem[]>(() => {
-    if (!workspace.value) return [];
+    if (!workspace.value) {
+        return [];
+    }
 
     return [
         {
@@ -54,7 +56,11 @@ const { isCurrentUrl } = useCurrentUrl();
                         as-child
                     >
                         <Link :href="item.href">
-                            <component v-if="item.icon" :is="item.icon" class="h-4 w-4" />
+                            <component
+                                v-if="item.icon"
+                                :is="item.icon"
+                                class="h-4 w-4"
+                            />
                             {{ item.title }}
                         </Link>
                     </Button>

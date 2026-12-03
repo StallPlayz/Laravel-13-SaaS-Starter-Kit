@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import { setLayoutProps } from '@inertiajs/vue3';
-import { Plus, Receipt, FileText, CheckCircle2, Clock, AlertCircle, XCircle } from '@lucide/vue';
+import { Plus, Receipt, CheckCircle2, AlertCircle } from '@lucide/vue';
 import { computed } from 'vue';
 
 const props = defineProps<{
@@ -20,25 +20,22 @@ setLayoutProps({
 
 const page = usePage();
 const currentRole = computed(() => page.props.auth.currentRole as string);
-const canManage = computed(() => currentRole.value === 'owner' || currentRole.value === 'admin');
-
-const getStatusIcon = (status: string) => {
-    switch (status) {
-        case 'paid': return CheckCircle2;
-        case 'sent': return Clock;
-        case 'overdue': return AlertCircle;
-        case 'cancelled': return XCircle;
-        default: return FileText;
-    }
-};
+const canManage = computed(
+    () => currentRole.value === 'owner' || currentRole.value === 'admin',
+);
 
 const getStatusColor = (status: string) => {
     switch (status) {
-        case 'paid': return 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200';
-        case 'sent': return 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200';
-        case 'overdue': return 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200';
-        case 'cancelled': return 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200';
-        default: return 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200';
+        case 'paid':
+            return 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200';
+        case 'sent':
+            return 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200';
+        case 'overdue':
+            return 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200';
+        case 'cancelled':
+            return 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200';
+        default:
+            return 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200';
     }
 };
 
@@ -51,8 +48,12 @@ const formatCurrency = (amount: number) => {
 
 const stats = computed(() => {
     const total = props.invoices.length;
-    const paid = props.invoices.filter(i => i.status === 'paid').reduce((sum, i) => sum + parseFloat(i.total), 0);
-    const outstanding = props.invoices.filter(i => ['draft', 'sent', 'overdue'].includes(i.status)).reduce((sum, i) => sum + parseFloat(i.total), 0);
+    const paid = props.invoices
+        .filter((i) => i.status === 'paid')
+        .reduce((sum, i) => sum + parseFloat(i.total), 0);
+    const outstanding = props.invoices
+        .filter((i) => ['draft', 'sent', 'overdue'].includes(i.status))
+        .reduce((sum, i) => sum + parseFloat(i.total), 0);
 
     return { total, paid, outstanding };
 });
@@ -61,11 +62,15 @@ const stats = computed(() => {
 <template>
     <Head title="Invoices" />
 
-    <div class="p-8 w-full">
-        <div class="flex items-center justify-between mb-8">
+    <div class="w-full p-8">
+        <div class="mb-8 flex items-center justify-between">
             <div>
-                <h1 class="text-3xl font-bold tracking-tight text-foreground">Invoices</h1>
-                <p class="text-sm text-muted-foreground mt-1">Manage your billing and payments.</p>
+                <h1 class="text-3xl font-bold tracking-tight text-foreground">
+                    Invoices
+                </h1>
+                <p class="mt-1 text-sm text-muted-foreground">
+                    Manage your billing and payments.
+                </p>
             </div>
             <Link
                 v-if="canManage"
@@ -77,37 +82,60 @@ const stats = computed(() => {
             </Link>
         </div>
 
-        <div class="grid gap-6 md:grid-cols-3 mb-8">
-            <div class="rounded-xl border bg-card text-card-foreground shadow-sm p-6">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-sm font-medium text-muted-foreground">Total Invoices</h3>
-                    <Receipt class="w-4 h-4 text-muted-foreground" />
+        <div class="mb-8 grid gap-6 md:grid-cols-3">
+            <div
+                class="rounded-xl border bg-card p-6 text-card-foreground shadow-sm"
+            >
+                <div class="mb-4 flex items-center justify-between">
+                    <h3 class="text-sm font-medium text-muted-foreground">
+                        Total Invoices
+                    </h3>
+                    <Receipt class="h-4 w-4 text-muted-foreground" />
                 </div>
                 <div class="text-2xl font-bold">{{ stats.total }}</div>
             </div>
-            <div class="rounded-xl border bg-card text-card-foreground shadow-sm p-6">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-sm font-medium text-muted-foreground">Outstanding</h3>
-                    <AlertCircle class="w-4 h-4 text-amber-500" />
+            <div
+                class="rounded-xl border bg-card p-6 text-card-foreground shadow-sm"
+            >
+                <div class="mb-4 flex items-center justify-between">
+                    <h3 class="text-sm font-medium text-muted-foreground">
+                        Outstanding
+                    </h3>
+                    <AlertCircle class="h-4 w-4 text-amber-500" />
                 </div>
-                <div class="text-2xl font-bold">{{ formatCurrency(stats.outstanding) }}</div>
+                <div class="text-2xl font-bold">
+                    {{ formatCurrency(stats.outstanding) }}
+                </div>
             </div>
-            <div class="rounded-xl border bg-card text-card-foreground shadow-sm p-6">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-sm font-medium text-muted-foreground">Paid</h3>
-                    <CheckCircle2 class="w-4 h-4 text-emerald-500" />
+            <div
+                class="rounded-xl border bg-card p-6 text-card-foreground shadow-sm"
+            >
+                <div class="mb-4 flex items-center justify-between">
+                    <h3 class="text-sm font-medium text-muted-foreground">
+                        Paid
+                    </h3>
+                    <CheckCircle2 class="h-4 w-4 text-emerald-500" />
                 </div>
-                <div class="text-2xl font-bold">{{ formatCurrency(stats.paid) }}</div>
+                <div class="text-2xl font-bold">
+                    {{ formatCurrency(stats.paid) }}
+                </div>
             </div>
         </div>
 
-        <div v-if="invoices.length === 0" class="flex flex-col items-center justify-center rounded-xl border border-dashed p-12 text-center">
-            <div class="rounded-full bg-primary/10 p-4 mb-4">
+        <div
+            v-if="invoices.length === 0"
+            class="flex flex-col items-center justify-center rounded-xl border border-dashed p-12 text-center"
+        >
+            <div class="mb-4 rounded-full bg-primary/10 p-4">
                 <Receipt class="h-8 w-8 text-primary" />
             </div>
             <h3 class="text-lg font-medium">No invoices yet</h3>
-            <p class="text-sm text-muted-foreground mt-1 mb-4 max-w-sm">
-                {{ canManage ? "Get started by creating your first invoice to bill your clients." : "You don't have any invoices yet." }}
+            <p class="mt-1 mb-4 max-w-sm text-sm text-muted-foreground">
+                {{
+                    canManage
+                        ? 'Get started by creating your first invoice to bill your clients.'
+                        : "You don't have any invoices yet."
+                }}
             </p>
             <Link
                 v-if="canManage"
@@ -118,43 +146,82 @@ const stats = computed(() => {
             </Link>
         </div>
 
-        <div v-else class="rounded-xl border bg-card text-card-foreground shadow-sm overflow-hidden">
+        <div
+            v-else
+            class="overflow-hidden rounded-xl border bg-card text-card-foreground shadow-sm"
+        >
             <div class="overflow-x-auto">
-                <table class="w-full text-sm text-left">
-                    <thead class="text-xs text-muted-foreground uppercase bg-muted/50 border-b">
+                <table class="w-full text-left text-sm">
+                    <thead
+                        class="border-b bg-muted/50 text-xs text-muted-foreground uppercase"
+                    >
                         <tr>
-                            <th scope="col" class="px-6 py-3 font-medium">Invoice</th>
-                            <th scope="col" class="px-6 py-3 font-medium">Client</th>
-                            <th scope="col" class="px-6 py-3 font-medium">Issue Date</th>
-                            <th scope="col" class="px-6 py-3 font-medium">Amount</th>
-                            <th scope="col" class="px-6 py-3 font-medium">Status</th>
-                            <th scope="col" class="px-6 py-3 font-medium text-right">Actions</th>
+                            <th scope="col" class="px-6 py-3 font-medium">
+                                Invoice
+                            </th>
+                            <th scope="col" class="px-6 py-3 font-medium">
+                                Client
+                            </th>
+                            <th scope="col" class="px-6 py-3 font-medium">
+                                Issue Date
+                            </th>
+                            <th scope="col" class="px-6 py-3 font-medium">
+                                Amount
+                            </th>
+                            <th scope="col" class="px-6 py-3 font-medium">
+                                Status
+                            </th>
+                            <th
+                                scope="col"
+                                class="px-6 py-3 text-right font-medium"
+                            >
+                                Actions
+                            </th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr v-for="invoice in invoices" :key="invoice.id" class="border-b last:border-0 hover:bg-muted/50 transition-colors">
+                        <tr
+                            v-for="invoice in invoices"
+                            :key="invoice.id"
+                            class="border-b transition-colors last:border-0 hover:bg-muted/50"
+                        >
                             <td class="px-6 py-4 font-medium">
-                                <Link :href="`/workspaces/${workspace.slug}/invoices/${invoice.id}`" class="hover:underline">
+                                <Link
+                                    :href="`/workspaces/${workspace.slug}/invoices/${invoice.id}`"
+                                    class="hover:underline"
+                                >
                                     {{ invoice.invoice_number }}
                                 </Link>
                             </td>
                             <td class="px-6 py-4">
                                 <div>{{ invoice.client_name }}</div>
-                                <div class="text-xs text-muted-foreground">{{ invoice.client_email }}</div>
+                                <div class="text-xs text-muted-foreground">
+                                    {{ invoice.client_email }}
+                                </div>
                             </td>
                             <td class="px-6 py-4">
-                                {{ new Date(invoice.issue_date).toLocaleDateString() }}
+                                {{
+                                    new Date(
+                                        invoice.issue_date,
+                                    ).toLocaleDateString()
+                                }}
                             </td>
                             <td class="px-6 py-4 font-medium">
                                 {{ formatCurrency(invoice.total) }}
                             </td>
                             <td class="px-6 py-4">
-                                <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium" :class="getStatusColor(invoice.status)">
+                                <span
+                                    class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium"
+                                    :class="getStatusColor(invoice.status)"
+                                >
                                     {{ invoice.status.toUpperCase() }}
                                 </span>
                             </td>
                             <td class="px-6 py-4 text-right">
-                                <Link :href="`/workspaces/${workspace.slug}/invoices/${invoice.id}`" class="text-primary hover:underline font-medium">
+                                <Link
+                                    :href="`/workspaces/${workspace.slug}/invoices/${invoice.id}`"
+                                    class="font-medium text-primary hover:underline"
+                                >
                                     View
                                 </Link>
                             </td>

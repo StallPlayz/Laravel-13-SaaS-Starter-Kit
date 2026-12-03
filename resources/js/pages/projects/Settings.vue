@@ -39,11 +39,15 @@ const form = useForm({
     slug: props.project.slug,
     description: props.project.description || '',
     status: props.project.status,
-    user_ids: props.project.users ? props.project.users.map((u: any) => u.id) : [],
+    user_ids: props.project.users
+        ? props.project.users.map((u: any) => u.id)
+        : [],
 });
 
 const submit = () => {
-    form.put(`/workspaces/${props.workspace.slug}/projects/${props.project.slug}`);
+    form.put(
+        `/workspaces/${props.workspace.slug}/projects/${props.project.slug}`,
+    );
 };
 </script>
 
@@ -95,7 +99,10 @@ const submit = () => {
                             type="text"
                             class="mt-1 block w-full"
                         />
-                        <InputError class="mt-2" :message="form.errors.description" />
+                        <InputError
+                            class="mt-2"
+                            :message="form.errors.description"
+                        />
                     </div>
 
                     <div class="grid gap-2">
@@ -104,14 +111,17 @@ const submit = () => {
                             id="status"
                             v-model="form.status"
                             :disabled="isReadOnly"
-                            class="mt-1 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                            class="mt-1 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             <option value="active">Active</option>
                             <option value="paused">Paused</option>
                             <option value="completed">Completed</option>
                             <option value="archived">Archived</option>
                         </select>
-                        <InputError class="mt-2" :message="form.errors.status" />
+                        <InputError
+                            class="mt-2"
+                            :message="form.errors.status"
+                        />
                     </div>
 
                     <div class="grid gap-2">
@@ -121,23 +131,31 @@ const submit = () => {
                             v-model="form.user_ids"
                             :disabled="isReadOnly"
                             multiple
-                            class="flex min-h-[120px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                            class="flex min-h-[120px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                         >
-                            <option v-for="user in users" :key="user.id" :value="user.id">
+                            <option
+                                v-for="user in users"
+                                :key="user.id"
+                                :value="user.id"
+                            >
                                 {{ user.name }} ({{ user.email }})
                             </option>
                         </select>
-                        <p class="text-xs text-muted-foreground">Hold Ctrl/Cmd to select multiple users.</p>
-                        <InputError class="mt-2" :message="form.errors.user_ids" />
+                        <p class="text-xs text-muted-foreground">
+                            Hold Ctrl/Cmd to select multiple users.
+                        </p>
+                        <InputError
+                            class="mt-2"
+                            :message="form.errors.user_ids"
+                        />
                     </div>
                 </div>
             </div>
 
-            <div class="mt-10 flex items-center gap-4 border-t border-border pt-10">
-                <Button
-                    type="submit"
-                    :disabled="isReadOnly || form.processing"
-                >
+            <div
+                class="mt-10 flex items-center gap-4 border-t border-border pt-10"
+            >
+                <Button type="submit" :disabled="isReadOnly || form.processing">
                     Save Changes
                 </Button>
             </div>

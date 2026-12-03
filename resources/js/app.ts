@@ -1,16 +1,17 @@
 import { createInertiaApp } from '@inertiajs/vue3';
+import { configureEcho } from '@laravel/echo-vue';
 import axios from 'axios';
 import Echo from 'laravel-echo';
 import Pusher from 'pusher-js';
+import type { ChannelAuthorizationCallback } from 'pusher-js';
 import { initializeTheme } from '@/composables/useAppearance';
 import PlatformAdminLayout from '@/layouts/app/PlatformAdminLayout.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
+import ProjectLayout from '@/layouts/projects/ProjectLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 import WorkspaceSettingsLayout from '@/layouts/workspaces/SettingsLayout.vue';
-import ProjectLayout from '@/layouts/projects/ProjectLayout.vue';
 import { initializeFlashToast } from '@/lib/flashToast';
-import { configureEcho } from '@laravel/echo-vue';
 
 if (typeof window !== 'undefined') {
     window.axios = axios;
@@ -30,9 +31,12 @@ if (typeof window !== 'undefined') {
         wssPort: import.meta.env.VITE_REVERB_PORT ?? 443,
         forceTLS: (import.meta.env.VITE_REVERB_SCHEME ?? 'https') === 'https',
         enabledTransports: ['ws', 'wss'],
-        authorizer: (channel: any, options: any) => {
+        authorizer: (channel: any) => {
             return {
-                authorize: (socketId: string, callback: Function) => {
+                authorize: (
+                    socketId: string,
+                    callback: ChannelAuthorizationCallback,
+                ) => {
                     axios
                         .post('/broadcasting/auth', {
                             socket_id: socketId,

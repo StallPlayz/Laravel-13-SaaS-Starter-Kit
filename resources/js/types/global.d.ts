@@ -37,7 +37,7 @@ declare module 'vue' {
 declare global {
     interface Window {
         Echo: Echo;
-        Pusher: any; 
+        Pusher: any;
         axios: AxiosInstance;
     }
 }
