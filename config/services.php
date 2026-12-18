@@ -40,6 +40,20 @@ return [
         'key' => env('RAPIDAPI_KEY'),
     ],
 
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect_uri' => env('GOOGLE_REDIRECT_URI'),
+    ],
+
+    'gmail' => [
+        'pubsub_topic' => env('GMAIL_PUBSUB_TOPIC'),
+        'pubsub_subscription' => env('GMAIL_PUBSUB_SUBSCRIPTION'),
+        'push_audience' => env('PUBSUB_PUSH_AUDIENCE'),
+        'push_service_account_email' => env('PUBSUB_PUSH_SERVICE_ACCOUNT_EMAIL'),
+        'initial_sync_days' => (int) env('GMAIL_INITIAL_SYNC_DAYS', 30),
+    ],
+
     'midtrans' => [
         'merchant_id' => env('MIDTRANS_MERCHANT_ID'),
         'client_key' => env('MIDTRANS_CLIENT_KEY'),

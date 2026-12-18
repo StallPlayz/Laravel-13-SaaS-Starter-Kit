@@ -14,8 +14,10 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Notifications\Notification;
 use Illuminate\Support\Carbon;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
@@ -78,6 +80,17 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function simulationMailboxMessages(): HasMany
     {
         return $this->hasMany(SimulationMailboxMessage::class);
+    }
+
+    /** @return HasOne<GmailConnection, $this> */
+    public function gmailConnection(): HasOne
+    {
+        return $this->hasOne(GmailConnection::class);
+    }
+
+    public function receivesBroadcastNotificationsOn(?Notification $notification = null): string
+    {
+        return 'users.'.$this->getKey().'.notifications';
     }
 
     /** @return BelongsToMany<Task, $this> */

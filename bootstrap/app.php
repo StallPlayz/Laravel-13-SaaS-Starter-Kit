@@ -33,6 +33,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->preventRequestForgery(except: [
             'api/midtrans/notification',
+            'api/gmail/pubsub',
         ]);
 
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
