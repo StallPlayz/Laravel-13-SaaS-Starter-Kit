@@ -40,7 +40,7 @@ const isItemActive = (item: NavItem): boolean =>
     <div class="px-4 py-6">
         <Heading
             title="Mailbox"
-            description="Review captured simulation emails and workspace notifications."
+            description="Review simulation emails, connected Gmail collaboration messages, and workspace notifications."
         />
 
         <div class="flex flex-col lg:flex-row lg:space-x-12">

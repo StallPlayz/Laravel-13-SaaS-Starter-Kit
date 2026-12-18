@@ -3,6 +3,7 @@
 use App\Models\User;
 use App\Models\Workspace;
 use App\Models\WorkspaceInvitation;
+use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Mail;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -56,6 +57,7 @@ test('simulation account owners can read captured mail and messages become read'
 
     $response->assertInertia(fn (Assert $page) => $page
         ->component('Mailbox/Inbox')
+        ->where('accountMode', 'simulation')
         ->has('messages', 1)
         ->where('messages.0.id', $message->id),
     );
@@ -68,6 +70,24 @@ test('simulation account owners can read captured mail and messages become read'
         );
 
     expect($message->fresh()->read_at)->not->toBeNull();
+});
+
+test('real accounts do not use the simulation inbox', function () {
+    $simulationAccount = User::factory()->create();
+    $simulationAccount->forceFill(['is_simulation' => true])->save();
+    $simulationAccount->simulationMailboxMessages()->create([
+        'subject' => 'Simulation-only invitation',
+        'html_body' => '<p>Not for a real account</p>',
+    ]);
+    $realAccount = User::factory()->create();
+
+    $this->actingAs($realAccount)
+        ->get(route('mailbox.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Mailbox/Inbox')
+            ->where('accountMode', 'real')
+            ->has('messages', 0),
+        );
 });
 
 test('users cannot read captured mail belonging to another account', function () {
@@ -87,4 +107,22 @@ test('users cannot read captured mail belonging to another account', function ()
 test('mailbox requires authentication', function () {
     $this->get(route('mailbox.index'))
         ->assertRedirect(route('login'));
+});
+
+test('notification channel authorizes only its owner', function () {
+    $user = User::factory()->create();
+    $otherUser = User::factory()->create();
+    $authorizeNotifications = Broadcast::connection('null')
+        ->getChannels()
+        ->get('users.{userId}.notifications');
+    $authorizeMailbox = Broadcast::connection('null')
+        ->getChannels()
+        ->get('users.{userId}.mailbox');
+
+    expect($authorizeNotifications)->toBeCallable()
+        ->and($authorizeNotifications($user, $user->id))->toBeTrue()
+        ->and($authorizeNotifications($user, $otherUser->id))->toBeFalse()
+        ->and($authorizeMailbox)->toBeCallable()
+        ->and($authorizeMailbox($user, $user->id))->toBeTrue()
+        ->and($authorizeMailbox($user, $otherUser->id))->toBeFalse();
 });
