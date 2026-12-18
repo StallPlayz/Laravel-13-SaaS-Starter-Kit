@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { Head, router, setLayoutProps } from '@inertiajs/vue3';
+import { Head, router, setLayoutProps, usePage } from '@inertiajs/vue3';
 import { Bell, Check } from '@lucide/vue';
+import { onBeforeUnmount } from 'vue';
 import { Button } from '@/components/ui/button';
 import { dashboard } from '@/routes';
 import {
@@ -22,6 +23,21 @@ type Notification = {
 defineProps<{
     notifications: Notification[];
 }>();
+
+const userId = usePage().props.auth.user.id;
+const notificationChannel = `users.${userId}.notifications`;
+
+if (typeof window !== 'undefined') {
+    window.Echo.private(notificationChannel).notification(() => {
+        router.reload({
+            only: ['notifications'],
+        });
+    });
+
+    onBeforeUnmount(() => {
+        window.Echo.leave(notificationChannel);
+    });
+}
 
 setLayoutProps({
     breadcrumbs: [

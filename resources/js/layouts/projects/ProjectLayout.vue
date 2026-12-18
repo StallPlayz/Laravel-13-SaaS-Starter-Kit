@@ -3,13 +3,14 @@ import { Link } from '@inertiajs/vue3';
 import { usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
+import { useWorkspaceContext } from '@/composables/useWorkspaceContext';
 import { toUrl } from '@/lib/utils';
 import type { NavItem } from '@/types';
 
 const page = usePage();
 const workspace = computed(() => page.props.workspace as any);
 const project = computed(() => page.props.project as any);
-const currentRole = computed(() => page.props.auth.currentRole as string);
+const { currentRole } = useWorkspaceContext();
 const canManage = computed(
     () => currentRole.value === 'owner' || currentRole.value === 'admin',
 );

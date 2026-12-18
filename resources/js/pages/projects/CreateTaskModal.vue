@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useForm, usePage } from '@inertiajs/vue3';
+import { useForm } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useWorkspaceContext } from '@/composables/useWorkspaceContext';
 
 const props = defineProps<{
     workspace: any;
@@ -23,8 +24,7 @@ const props = defineProps<{
 
 const emit = defineEmits(['close']);
 
-const page = usePage();
-const currentRole = computed(() => page.props.auth.currentRole as string);
+const { currentRole } = useWorkspaceContext();
 const canAssign = computed(
     () => currentRole.value === 'owner' || currentRole.value === 'admin',
 );

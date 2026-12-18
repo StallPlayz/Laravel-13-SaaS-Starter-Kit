@@ -4,6 +4,7 @@ import AppContent from '@/components/AppContent.vue';
 import AppShell from '@/components/AppShell.vue';
 import AppSidebarHeader from '@/components/AppSidebarHeader.vue';
 import OwnerSidebar from '@/components/OwnerSidebar.vue';
+import { useWorkspaceContext } from '@/composables/useWorkspaceContext';
 import { leave as leaveImpersonation } from '@/routes/admin/impersonation';
 import type { BreadcrumbItem } from '@/types';
 
@@ -14,6 +15,8 @@ type Props = {
 withDefaults(defineProps<Props>(), {
     breadcrumbs: () => [],
 });
+
+const { activeWorkspace } = useWorkspaceContext();
 </script>
 
 <template>
@@ -38,7 +41,7 @@ withDefaults(defineProps<Props>(), {
             <div
                 v-if="
                     !$page.props.auth?.isGhostMode &&
-                    $page.props.auth?.activeWorkspace?.is_suspended
+                    activeWorkspace?.is_suspended
                 "
                 class="sticky top-0 z-50 flex w-full items-center justify-center border-b border-red-900 bg-red-950 px-4 py-2 text-center text-sm font-medium text-red-200 shadow-md"
             >

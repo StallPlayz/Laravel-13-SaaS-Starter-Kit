@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { usePage } from '@inertiajs/vue3';
 import {
     LayoutGrid,
     Briefcase,
@@ -19,12 +18,13 @@ import {
     SidebarHeader,
 } from '@/components/ui/sidebar';
 import WorkspaceSwitcher from '@/components/WorkspaceSwitcher.vue';
+import { useWorkspaceContext } from '@/composables/useWorkspaceContext';
 import type { NavItem } from '@/types';
 
-const page = usePage();
+const { activeWorkspace } = useWorkspaceContext();
 
 const mainNavItems = computed<NavItem[]>(() => {
-    const workspace = page.props.auth.activeWorkspace;
+    const workspace = activeWorkspace.value;
     const dashboardUrl = workspace
         ? `/workspaces/${workspace.slug}/dashboard`
         : '/dashboard';

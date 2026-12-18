@@ -10,6 +10,7 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { useWorkspaceContext } from '@/composables/useWorkspaceContext';
 import { index, show, tasks } from '@/routes/projects';
 import CreateTaskModal from './CreateTaskModal.vue';
 
@@ -38,7 +39,7 @@ setLayoutProps({
 
 const page = usePage();
 const currentUser = computed(() => page.props.auth.user as any);
-const currentRole = computed(() => page.props.auth.currentRole as string);
+const { currentRole } = useWorkspaceContext();
 
 const canUpdateTask = (task: any) => {
     if (currentRole.value === 'owner' || currentRole.value === 'admin') {

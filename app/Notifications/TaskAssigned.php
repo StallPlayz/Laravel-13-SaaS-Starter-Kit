@@ -28,7 +28,7 @@ class TaskAssigned extends Notification implements ShouldQueue
      */
     public function via(object $notifiable): array
     {
-        return ['database']; // We can add 'mail' here later if we want email notifications
+        return ['database', 'broadcast'];
     }
 
     /**

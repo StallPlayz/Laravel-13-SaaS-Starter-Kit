@@ -22,6 +22,7 @@ export type Workspace = {
     created_at: string;
     updated_at: string;
     is_suspended?: boolean;
+    pivot?: { role?: string };
 };
 
 export type Auth = {

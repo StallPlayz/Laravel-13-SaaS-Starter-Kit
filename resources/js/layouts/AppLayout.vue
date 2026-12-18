@@ -3,6 +3,7 @@ import { usePage } from '@inertiajs/vue3';
 import { computed, watch } from 'vue';
 import { toast } from 'vue-sonner';
 import { Toaster } from '@/components/ui/sonner';
+import { useWorkspaceContext } from '@/composables/useWorkspaceContext';
 import AdminSidebarLayout from '@/layouts/app/AdminSidebarLayout.vue';
 import GlobalSidebarLayout from '@/layouts/app/GlobalSidebarLayout.vue';
 import MemberClientSidebarLayout from '@/layouts/app/MemberClientSidebarLayout.vue';
@@ -15,6 +16,7 @@ const { breadcrumbs = [] } = defineProps<{
 }>();
 
 const page = usePage();
+const { currentRole } = useWorkspaceContext();
 
 watch(
     () => page.props.flash as { success?: string; error?: string } | undefined,
@@ -32,7 +34,7 @@ watch(
 
 const LayoutComponent = computed(() => {
     const user = page.props.auth?.user;
-    const role = page.props.auth?.currentRole;
+    const role = currentRole.value;
     const isGlobalDashboard =
         page.url.startsWith('/dashboard') ||
         page.url.startsWith('/settings') ||

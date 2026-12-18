@@ -91,8 +91,16 @@ it('creates a task and notifies its assignee and collaborators', function () {
         'task_id' => $task->id,
         'user_id' => $collaborator->id,
     ]);
-    Notification::assertSentTo($assignee, TaskAssigned::class);
-    Notification::assertSentTo($collaborator, TaskAssigned::class);
+    Notification::assertSentTo(
+        $assignee,
+        TaskAssigned::class,
+        fn (TaskAssigned $notification, array $channels): bool => in_array('broadcast', $channels, true),
+    );
+    Notification::assertSentTo(
+        $collaborator,
+        TaskAssigned::class,
+        fn (TaskAssigned $notification, array $channels): bool => in_array('broadcast', $channels, true),
+    );
 });
 
 it('assigns a member-created task to the member even when another assignee is submitted', function () {

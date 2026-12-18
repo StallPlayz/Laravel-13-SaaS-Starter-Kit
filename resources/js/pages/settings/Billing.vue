@@ -144,7 +144,10 @@ const startCheckout = async (): Promise<void> => {
                         class="text-sm text-muted-foreground"
                     >
                         Free includes one owned workspace. Invited workspaces do
-                        not count toward this limit.
+                        not count toward this limit. If Pro expires while you
+                        own more than one, existing workspaces are kept, but
+                        you cannot create another until you are back within the
+                        Free allowance.
                     </p>
                     <p v-else class="text-sm text-muted-foreground">
                         Enterprise limits are managed by your Syncdesk
@@ -171,9 +174,11 @@ const startCheckout = async (): Promise<void> => {
             <p class="border-t pt-4 text-sm text-muted-foreground">
                 Pro is a one-time monthly payment in this version. Automatic
                 renewal is not enabled; the account owner must renew before the
-                expiry date. A confirmed Pro account covers all workspaces it
-                owns, up to five. Teammates invited to a workspace can use its
-                features without buying their own plan.
+                expiry date. A confirmed Pro account covers up to five owned
+                workspaces at the same time. Switching workspaces does not free
+                a slot, while workspaces you join as an invitee do not count
+                toward your limit. Pro public profiles also hide the "Powered
+                by Syncdesk" footer.
             </p>
         </section>
 

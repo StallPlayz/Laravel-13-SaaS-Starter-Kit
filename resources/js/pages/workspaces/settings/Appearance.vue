@@ -1,13 +1,17 @@
 <script setup lang="ts">
-import { Head, useForm } from '@inertiajs/vue3';
+import { Head, Link, useForm } from '@inertiajs/vue3';
 import { setLayoutProps } from '@inertiajs/vue3';
+import { ArrowUpRight, Check, Copy } from '@lucide/vue';
+import { useClipboard } from '@vueuse/core';
 import { computed } from 'vue';
+import { toast } from 'vue-sonner';
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useReadOnly } from '@/composables/useReadOnly';
+import workspaceRoutes from '@/routes/workspace';
 import { settings } from '@/routes/workspaces';
 import { appearance } from '@/routes/workspaces/settings';
 import type { Workspace } from '@/types';
@@ -30,6 +34,8 @@ setLayoutProps({
 });
 
 const { isReadOnly } = useReadOnly();
+const { copy, copied } = useClipboard();
+const publicPagePath = workspaceRoutes.public.url(props.workspace);
 
 type WorkspaceAppearanceForm = {
     name: string;
@@ -71,6 +77,26 @@ const themeColorError = computed(
 );
 const isSubmitting = computed(() => workspaceForm.processing);
 
+const copyPublicPageLink = async (): Promise<void> => {
+    try {
+        await copy(
+            new URL(publicPagePath, window.location.origin).toString(),
+        );
+
+        if (copied.value) {
+            toast.success('Public page link copied.');
+        } else {
+            toast.error(
+                'Could not copy the link. Copy the public page URL from your browser.',
+            );
+        }
+    } catch {
+        toast.error(
+            'Could not copy the link. Copy the public page URL from your browser.',
+        );
+    }
+};
+
 const submit = () => {
     workspaceForm.put(`/workspaces/${props.workspace.slug}`);
 };
@@ -88,6 +114,48 @@ const submit = () => {
                 title="Appearance"
                 description="Manage your workspace branding."
             />
+
+            <section
+                class="space-y-4 rounded-xl border bg-card p-5 text-card-foreground"
+            >
+                <div class="space-y-1">
+                    <h2 class="font-semibold">Public profile</h2>
+                    <p class="text-sm text-muted-foreground">
+                        Preview your page or share its link with clients. It is
+                        public to anyone with the link and is not listed in a
+                        Syncdesk directory. Free profiles show a "Powered by
+                        Syncdesk" footer; Pro profiles remove it.
+                    </p>
+                </div>
+
+                <div
+                    class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+                >
+                    <code
+                        class="break-all rounded-md bg-muted px-3 py-2 text-sm"
+                    >
+                        {{ publicPagePath }}
+                    </code>
+
+                    <div class="flex shrink-0 gap-2">
+                        <Button variant="outline" as-child>
+                            <Link
+                                :href="publicPagePath"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                Preview
+                                <ArrowUpRight class="size-4" />
+                            </Link>
+                        </Button>
+                        <Button type="button" @click="copyPublicPageLink">
+                            <Check v-if="copied" class="size-4" />
+                            <Copy v-else class="size-4" />
+                            {{ copied ? 'Copied' : 'Copy link' }}
+                        </Button>
+                    </div>
+                </div>
+            </section>
 
             <div class="space-y-6">
                 <div class="grid gap-2">

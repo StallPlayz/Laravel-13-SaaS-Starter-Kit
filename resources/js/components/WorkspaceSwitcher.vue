@@ -15,12 +15,10 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
+import { useWorkspaceContext } from '@/composables/useWorkspaceContext';
 
 const page = usePage();
-const activeWorkspace = computed(() => page.props.auth.activeWorkspace);
-const availableWorkspaces = computed(
-    () => page.props.auth.availableWorkspaces || [],
-);
+const { activeWorkspace, availableWorkspaces } = useWorkspaceContext();
 const isGlobalDashboard = computed(
     () =>
         page.url.startsWith('/dashboard') ||
